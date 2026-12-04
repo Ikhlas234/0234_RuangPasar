@@ -19,3 +19,12 @@ RuangPasar adalah aplikasi mobile Android bertema Keuangan yang berfokus pada li
 | 3.6 | Ringkasan File Lokal (.pdf / .txt) | Belum dikerjakan |
 | 3.7 | Profil Pengguna, Keamanan & Preferensi | Belum dikerjakan |
 | 3.8 | Pembaruan Konten Real-Time (WebSocket) | Belum dikerjakan |
+
+## Progress Mingguan
+
+### Minggu 1 (30 November – 6 Desember 2026)
+
+| Pekerjaan | Commit |
+|---|---|
+| Menambahkan dokumen SRS RuangPasar versi 0.2 | [7d2568a](https://github.com/Ikhlas234/0234_RuangPasar/commit/7d2568a) |
+| Menambahkan README berisi deskripsi proyek dan status fitur | [7195b76](https://github.com/Ikhlas234/0234_RuangPasar/commit/7195b76) |
