@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Latar jendela gelap supaya tidak ada kilatan putih saat aplikasi dibuka (SRS 4.1). -->
+    <style name="Theme.RuangPasar" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF0D0E12</item>
+    </style>
+</resources>

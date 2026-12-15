@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">RuangPasar</string>
+
+    <!-- Layar Splash (mockup USER 1, REQ-1) -->
+    <string name="splash_judul">Ruang Pasar</string>
+    <string name="splash_subjudul">Berita &amp; Jurnal Digital</string>
+    <string name="splash_masuk">Masuk</string>
+    <string name="splash_daftar">Daftar Akun Baru</string>
+    <string name="splash_google">Masuk cepat dengan Google</string>
+</resources>
