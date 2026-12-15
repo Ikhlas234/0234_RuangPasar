@@ -7,11 +7,27 @@ RuangPasar adalah aplikasi mobile Android bertema Keuangan yang berfokus pada li
 - Dokumen SRS: [docs/RuangPasar_SRS_0234.pdf](docs/RuangPasar_SRS_0234.pdf) (versi 0.2)
 - API Repository (backend Express.js): https://github.com/Ikhlas234/0234_API_RuangPasar
 
+## Konfigurasi
+
+- **BASE_URL** diatur di `app/build.gradle.kts` (`buildConfigField "BASE_URL"`). Nilai bawaan `http://10.0.2.2:3000/api/` untuk emulator, karena `10.0.2.2` adalah alamat laptop yang menjalankan backend.
+- Untuk HP fisik di jaringan lokal yang sama, ganti BASE_URL dengan alamat IP laptop (misalnya `http://192.168.1.10:3000/api/`) dan tambahkan alamat itu di `app/src/main/res/xml/network_security_config.xml`.
+- Backend harus menyala lebih dulu (lihat README API Repository).
+
+## Akun Demo
+
+| Peran | Email | Kata sandi |
+|---|---|---|
+| ADMIN | nadia.redaksi@mail.com | Redaksi2026 |
+| USER | dimas.pratama@mail.com | Pembaca2026 |
+| USER | rina.lestari@mail.com | Pembaca2026 |
+
+Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google memakai akun Gmail pengguna sendiri (khusus USER).
+
 ## Status Fitur
 
 | No | Fitur (SRS) | Status |
 |---|---|---|
-| 3.1 | Autentikasi JWT, Google Sign-In & Otorisasi Peran | Belum dikerjakan |
+| 3.1 | Autentikasi JWT, Google Sign-In & Otorisasi Peran | Sebagian: layar Splash dan Masuk dengan Google (sudah diuji dengan akun Google asli); layar Login, Daftar Akun, Pilih Minat, dan penyimpanan token belum |
 | 3.2 | Manajemen Berita Pasar (Beranda & Jelajahi) | Belum dikerjakan |
 | 3.3 | Manajemen Jurnal Analisis & Intel Pasar | Belum dikerjakan |
 | 3.4 | Koleksi Bookmark & Catatan Belajar | Belum dikerjakan |
@@ -28,3 +44,8 @@ RuangPasar adalah aplikasi mobile Android bertema Keuangan yang berfokus pada li
 |---|---|
 | Menambahkan dokumen SRS RuangPasar versi 0.2 | [7d2568a](https://github.com/Ikhlas234/0234_RuangPasar/commit/7d2568a) |
 | Menambahkan README berisi deskripsi proyek dan status fitur | [7195b76](https://github.com/Ikhlas234/0234_RuangPasar/commit/7195b76) |
+### Minggu 3 (14 – 20 Desember 2026)
+
+| Pekerjaan | Commit |
+|---|---|
+| Tambah kerangka aplikasi Android (Kotlin, Jetpack Compose) dan login Google lewat Credential Manager | [fc1f906](https://github.com/Ikhlas234/0234_RuangPasar/commit/fc1f906) |
