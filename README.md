@@ -27,7 +27,7 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 
 | No | Fitur (SRS) | Status |
 |---|---|---|
-| 3.1 | Autentikasi JWT, Google Sign-In & Otorisasi Peran | Sebagian: layar Splash dan Masuk dengan Google (sudah diuji dengan akun Google asli); layar Login, Daftar Akun, Pilih Minat, dan penyimpanan token belum |
+| 3.1 | Autentikasi JWT, Google Sign-In & Otorisasi Peran | Sebagian: layar Splash, Masuk dengan Google (sudah diuji dengan akun Google asli), Login, Daftar Akun, Pilih Minat, dan penyimpanan token terenkripsi selesai; masuk otomatis, pembaruan token, sesi berakhir, dan logout belum |
 | 3.2 | Manajemen Berita Pasar (Beranda & Jelajahi) | Belum dikerjakan |
 | 3.3 | Manajemen Jurnal Analisis & Intel Pasar | Belum dikerjakan |
 | 3.4 | Koleksi Bookmark & Catatan Belajar | Belum dikerjakan |
@@ -44,8 +44,11 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 |---|---|
 | Menambahkan dokumen SRS RuangPasar versi 0.2 | [7d2568a](https://github.com/Ikhlas234/0234_RuangPasar/commit/7d2568a) |
 | Menambahkan README berisi deskripsi proyek dan status fitur | [7195b76](https://github.com/Ikhlas234/0234_RuangPasar/commit/7195b76) |
+
 ### Minggu 3 (14 – 20 Desember 2026)
 
 | Pekerjaan | Commit |
 |---|---|
 | Tambah kerangka aplikasi Android (Kotlin, Jetpack Compose) dan login Google lewat Credential Manager | [fc1f906](https://github.com/Ikhlas234/0234_RuangPasar/commit/fc1f906) |
+| Tambah layar Login, akun tersimpan, dan penyimpanan token terenkripsi (AES-GCM, Android Keystore) | [f6a58c9](https://github.com/Ikhlas234/0234_RuangPasar/commit/f6a58c9) |
+| Tambah layar Daftar Akun dua langkah dan Pilih Minat | [dde3aee](https://github.com/Ikhlas234/0234_RuangPasar/commit/dde3aee) |
