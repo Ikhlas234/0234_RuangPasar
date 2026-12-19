@@ -9,12 +9,34 @@ data class ApiResponse<T>(
     val success: Boolean,
     val message: String,
     val data: T? = null,
+    val errors: List<GalatField> = emptyList(),
 )
 
-// POST /api/auth/google (Tabel 4.2): { id_token }
 @Serializable
-data class GoogleLoginRequest(
-    @SerialName("id_token") val idToken: String,
+data class GalatField(val field: String, val message: String)
+
+// POST /api/auth/register (Tabel 4.2)
+@Serializable
+data class RegisterRequest(
+    @SerialName("nama_lengkap") val namaLengkap: String,
+    val email: String,
+    val password: String,
+    val interests: List<String>,
+)
+
+// POST /api/auth/login (Tabel 4.2)
+@Serializable
+data class LoginRequest(val email: String, val password: String)
+
+// POST /api/auth/google (Tabel 4.2)
+@Serializable
+data class GoogleLoginRequest(@SerialName("id_token") val idToken: String)
+
+// PUT /api/users/me (REQ-65), dipakai pengguna Google baru setelah memilih minat
+@Serializable
+data class UbahProfilRequest(
+    @SerialName("nama_lengkap") val namaLengkap: String,
+    val interests: List<String>,
 )
 
 // Objek user (REQ-5)
@@ -27,7 +49,7 @@ data class UserDto(
     val interests: List<String> = emptyList(),
 )
 
-// Balasan login Google (REQ-8): token, user, dan is_new
+// Balasan login (REQ-5) dan login Google (REQ-8, dengan is_new)
 @Serializable
 data class AuthData(
     @SerialName("access_token") val accessToken: String,

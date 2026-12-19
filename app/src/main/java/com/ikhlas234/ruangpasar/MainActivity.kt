@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.ikhlas234.ruangpasar.ui.splash.SplashScreen
+import com.ikhlas234.ruangpasar.ui.navigation.RuangPasarNavHost
 import com.ikhlas234.ruangpasar.ui.theme.RuangPasarTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,10 +18,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         setContent {
-            RuangPasarTheme {
-                // Navigation Compose (Tabel 4.1) ditambahkan saat layar Login dan Daftar Akun dibuat.
-                SplashScreen()
-            }
+            RuangPasarTheme { RuangPasarNavHost() }
         }
     }
 }

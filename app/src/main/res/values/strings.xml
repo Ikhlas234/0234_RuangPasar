@@ -1,10 +1,86 @@
 <resources>
     <string name="app_name">RuangPasar</string>
 
-    <!-- Layar Splash (mockup USER 1, REQ-1) -->
+    <!-- Umum -->
+    <string name="masuk">Masuk</string>
+    <string name="daftar">Daftar</string>
+    <string name="atau">atau</string>
+    <string name="kembali">Kembali</string>
+    <string name="tutup">Tutup</string>
+    <string name="lanjut">Lanjut</string>
+    <string name="pilih">Pilih</string>
+    <string name="coba_lagi">Coba Lagi</string>
+    <string name="email">Email</string>
+    <string name="kata_sandi">Kata sandi</string>
+    <string name="tampilkan_sandi">Tampilkan kata sandi</string>
+    <string name="sembunyikan_sandi">Sembunyikan kata sandi</string>
+    <string name="galat_jaringan">Tidak dapat terhubung ke server</string>
+
+    <!-- Splash (mockup USER 1, REQ-1) -->
     <string name="splash_judul">Ruang Pasar</string>
     <string name="splash_subjudul">Berita &amp; Jurnal Digital</string>
-    <string name="splash_masuk">Masuk</string>
     <string name="splash_daftar">Daftar Akun Baru</string>
     <string name="splash_google">Masuk cepat dengan Google</string>
+
+    <!-- Login (mockup USER 2, REQ-5, REQ-9) -->
+    <string name="login_judul">Masuk ke akunmu</string>
+    <string name="login_subjudul">Lanjutkan membaca berita dan jurnal pasar.</string>
+    <string name="lanjutkan_sebagai">Lanjutkan sebagai</string>
+    <string name="tersimpan">Tersimpan</string>
+    <string name="lupa_sandi">Lupa Sandi?</string>
+    <string name="lupa_sandi_isi">Reset kata sandi lewat email belum tersedia. Kamu bisa masuk dengan akun Google yang memakai email yang sama.</string>
+    <string name="masuk_google">Masuk dengan Google</string>
+    <string name="login_google">Lanjutkan dengan Google</string>
+    <string name="belum_punya_akun">Belum punya akun?</string>
+    <string name="masuk_berhasil">Berhasil masuk</string>
+
+    <!-- Daftar Akun langkah 1 (mockup USER 3, REQ-2) -->
+    <string name="daftar_akun">Daftar Akun</string>
+    <string name="langkah_1">Langkah 1/2</string>
+    <string name="nama_lengkap">Nama lengkap</string>
+    <string name="konfirmasi_sandi">Konfirmasi kata sandi</string>
+    <string name="email_valid">Format email valid</string>
+    <string name="sandi_aturan">Minimal 8 karakter, berisi huruf dan angka</string>
+    <string name="sandi_lemah">Lemah</string>
+    <string name="sandi_sedang">Sedang</string>
+    <string name="sandi_kuat">Kuat</string>
+    <string name="saya_menyetujui">Saya menyetujui</string>
+    <string name="ketentuan_layanan">Ketentuan Layanan</string>
+    <string name="daftar_google">Daftar dengan Akun Google</string>
+    <string name="sudah_punya_akun">Sudah punya akun?</string>
+
+    <!-- Pilih Minat langkah 2 (mockup USER 4, REQ-3) -->
+    <string name="pilih_minat">Pilih Minat</string>
+    <string name="langkah_2">Langkah 2/2</string>
+    <string name="minat_judul">Topik apa yang ingin kamu ikuti?</string>
+    <string name="minat_keterangan">Pilihan ini dipakai untuk chip &lt;b>Untukmu&lt;/b> di Beranda dan notifikasi berita. Bisa diubah lagi di Profil.</string>
+    <string name="minat_jumlah">%1$d dipilih · minimal 1 kategori</string>
+    <string name="daftar_sekarang">Daftar Akun Sekarang</string>
+    <string name="daftar_berhasil">Akun berhasil dibuat. Silakan masuk.</string>
+
+    <!-- Kategori berita dan minat (Tabel B.3) -->
+    <string name="kategori_saham_idx">Saham IDX</string>
+    <string name="kategori_kripto_web3">Kripto &amp; Web3</string>
+    <string name="kategori_reksadana">Reksadana</string>
+    <string name="kategori_ekonomi_makro">Ekonomi Makro</string>
+    <string name="kategori_perbankan">Perbankan &amp; Kredit</string>
+    <string name="kategori_regulasi">Regulasi</string>
+    <string name="kategori_edukasi">Edukasi</string>
+
+    <!-- Galat di bawah field -->
+    <string name="galat_email">Format email tidak valid</string>
+    <string name="galat_sandi_kosong">Kata sandi wajib diisi</string>
+    <string name="galat_nama">Nama lengkap harus 3–100 karakter</string>
+    <string name="galat_sandi_aturan">Minimal 8 karakter, berisi huruf dan angka</string>
+    <string name="galat_konfirmasi">Kata sandi tidak sama</string>
+    <string name="galat_setuju">Centang persetujuan Ketentuan Layanan untuk melanjutkan</string>
+    <string name="galat_minat">Pilih minimal satu kategori</string>
+
+    <!-- Masuk dengan Google (REQ-8) -->
+    <string name="google_dibatalkan">Masuk dengan Google dibatalkan</string>
+    <string name="google_tidak_ada_akun">Akun Google belum bisa dipakai di aplikasi ini. Pastikan akun Google sudah ada di perangkat, lalu coba lagi.</string>
+    <string name="google_gagal">Masuk dengan Google gagal. Silakan coba lagi.</string>
+
+    <!-- Beranda (mockup USER 5, REQ-14) -->
+    <string name="selamat_datang">Selamat datang, %1$s</string>
 </resources>
