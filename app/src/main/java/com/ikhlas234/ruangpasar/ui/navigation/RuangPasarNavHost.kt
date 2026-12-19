@@ -25,6 +25,8 @@ import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.ui.screen.home.HomeScreen
 import com.ikhlas234.ruangpasar.ui.screen.komponen.aksiMasukGoogle
 import com.ikhlas234.ruangpasar.ui.screen.login.LoginScreen
+import com.ikhlas234.ruangpasar.ui.screen.register.RegisterInterestScreen
+import com.ikhlas234.ruangpasar.ui.screen.register.RegisterScreen
 import com.ikhlas234.ruangpasar.ui.screen.splash.SplashScreen
 import com.ikhlas234.ruangpasar.ui.viewmodel.AuthViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.HomeViewModel
@@ -35,6 +37,8 @@ import com.ikhlas234.ruangpasar.ui.viewmodel.TujuanAuth
 object Rute {
     const val SPLASH = "splash"
     const val LOGIN = "login"
+    const val REGISTER = "register"
+    const val REGISTER_INTEREST = "register_interest"
     const val HOME = "home"
 }
 
@@ -52,8 +56,8 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
         when (state.tujuan) {
             null -> return@LaunchedEffect
             TujuanAuth.LOGIN -> nav.navigate(Rute.LOGIN) { popUpTo(Rute.SPLASH) }
-            // Layar Daftar Akun dan Pilih Minat ditambahkan pada tahap berikutnya.
-            TujuanAuth.REGISTER, TujuanAuth.PILIH_MINAT -> Unit
+            TujuanAuth.REGISTER -> if (!nav.popBackStack(Rute.REGISTER, inclusive = false)) nav.navigate(Rute.REGISTER)
+            TujuanAuth.PILIH_MINAT -> nav.navigate(Rute.REGISTER_INTEREST) { launchSingleTop = true }
             // Back stack dibersihkan supaya tombol kembali tidak membuka layar login lagi.
             TujuanAuth.BERANDA -> nav.navigate(Rute.HOME) { popUpTo(nav.graph.id) { inclusive = true } }
         }
@@ -89,11 +93,23 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
     ) { tepi ->
         NavHost(nav, Rute.SPLASH, Modifier.padding(tepi).consumeWindowInsets(tepi).imePadding()) {
             composable(Rute.SPLASH) {
-                SplashScreen(state.sedangProses, { pindah(Rute.LOGIN) }, {}, masukGoogle)
+                SplashScreen(state.sedangProses, { pindah(Rute.LOGIN) }, { pindah(Rute.REGISTER) }, masukGoogle)
             }
             composable(Rute.LOGIN) {
                 BackHandler(onBack = mundur)
-                LoginScreen(state, akun, vm, mundur, {}, masukGoogle)
+                LoginScreen(state, akun, vm, mundur, { pindah(Rute.REGISTER) }, masukGoogle)
+            }
+            composable(Rute.REGISTER) {
+                BackHandler(onBack = mundur)
+                RegisterScreen(state, vm, mundur, { pindah(Rute.LOGIN) }, masukGoogle)
+            }
+            composable(Rute.REGISTER_INTEREST) {
+                // Dari Daftar Akun: kembali ke langkah 1 dengan isian tetap ada. Dari Google: form ditinggalkan.
+                val kembali: () -> Unit = {
+                    if (state.namaGoogleBaru != null) mundur() else if (!state.sedangProses) nav.popBackStack()
+                }
+                BackHandler(onBack = kembali)
+                RegisterInterestScreen(state, vm, kembali)
             }
             composable(Rute.HOME) {
                 HomeScreen(viewModel<HomeViewModel>(factory = PabrikViewModel))
