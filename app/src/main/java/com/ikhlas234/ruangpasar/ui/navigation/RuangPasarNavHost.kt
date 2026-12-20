@@ -59,6 +59,7 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
             TujuanAuth.REGISTER -> if (!nav.popBackStack(Rute.REGISTER, inclusive = false)) nav.navigate(Rute.REGISTER)
             TujuanAuth.PILIH_MINAT -> nav.navigate(Rute.REGISTER_INTEREST) { launchSingleTop = true }
             // Back stack dibersihkan supaya tombol kembali tidak membuka layar login lagi.
+            TujuanAuth.LOGIN_BERSIH -> nav.navigate(Rute.LOGIN) { popUpTo(nav.graph.id) { inclusive = true } }
             TujuanAuth.BERANDA -> nav.navigate(Rute.HOME) { popUpTo(nav.graph.id) { inclusive = true } }
         }
         vm.tujuanDicapai()
@@ -83,7 +84,7 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
     val pindah: (String) -> Unit = { rute ->
         if (!state.sedangProses) {
             vm.tinggalkanForm()
-            nav.navigate(rute) { popUpTo(Rute.SPLASH) }
+            if (!nav.popBackStack(rute, inclusive = false)) nav.navigate(rute) { popUpTo(Rute.SPLASH) }
         }
     }
 
@@ -93,11 +94,13 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
     ) { tepi ->
         NavHost(nav, Rute.SPLASH, Modifier.padding(tepi).consumeWindowInsets(tepi).imePadding()) {
             composable(Rute.SPLASH) {
-                SplashScreen(state.sedangProses, { pindah(Rute.LOGIN) }, { pindah(Rute.REGISTER) }, masukGoogle)
+                SplashScreen(state.memeriksaSesi, state.sedangProses, { pindah(Rute.LOGIN) }, { pindah(Rute.REGISTER) }, masukGoogle)
             }
             composable(Rute.LOGIN) {
-                BackHandler(onBack = mundur)
-                LoginScreen(state, akun, vm, mundur, { pindah(Rute.REGISTER) }, masukGoogle)
+                // Setelah sesi berakhir, Login menjadi layar pertama dan tidak punya tombol kembali.
+                val adaSebelumnya = nav.previousBackStackEntry != null
+                BackHandler(enabled = adaSebelumnya, onBack = mundur)
+                LoginScreen(state, akun, vm, mundur.takeIf { adaSebelumnya }, { pindah(Rute.REGISTER) }, masukGoogle)
             }
             composable(Rute.REGISTER) {
                 BackHandler(onBack = mundur)

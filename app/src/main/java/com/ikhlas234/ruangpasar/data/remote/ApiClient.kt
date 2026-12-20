@@ -1,18 +1,22 @@
 package com.ikhlas234.ruangpasar.data.remote
 
 import com.ikhlas234.ruangpasar.BuildConfig
-import com.ikhlas234.ruangpasar.data.local.SesiStore
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import okhttp3.Authenticator
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
 
 // Endpoint autentikasi dan profil (Tabel 4.2). Endpoint lain ditambahkan per fitur.
@@ -26,42 +30,85 @@ interface AuthApi {
     @POST("auth/google")
     suspend fun loginGoogle(@Body body: GoogleLoginRequest): Response<ApiResponse<AuthData>>
 
+    @POST("auth/refresh")
+    suspend fun refresh(@Body body: RefreshRequest): Response<ApiResponse<TokenBaru>>
+
+    @POST("auth/logout")
+    suspend fun logout(): Response<ApiResponse<JsonElement>>
+
     @PUT("users/me")
     suspend fun ubahProfil(@Body body: UbahProfilRequest): Response<ApiResponse<UserDto>>
 }
 
-class ApiClient(private val sesi: SesiStore) {
+// Endpoint berita dan ringkasan Beranda (Tabel 4.2)
+interface NewsApi {
+    @GET("dashboard")
+    suspend fun dashboard(): Response<ApiResponse<DashboardDto>>
+
+    @GET("news")
+    suspend fun daftar(
+        @Query("q") q: String? = null,
+        @Query("category") category: String? = null,
+        @Query("sort") sort: String? = null,
+        @Query("for_you") forYou: Boolean? = null,
+        @Query("since") since: String? = null,
+        @Query("page") page: Int? = null,
+        @Query("limit") limit: Int? = null,
+    ): Response<ApiResponse<List<BeritaDto>>>
+}
+
+class ApiClient(simpanan: SimpananToken) {
 
     // REQ-10: header Authorization disisipkan pada request terproteksi. Endpoint /auth publik
     // (register, login, google, refresh) tidak membawa token (SRS 4.3 A).
     private val penyisipToken = Interceptor { rantai ->
         val permintaan = rantai.request()
-        val publik = PUBLIK.any { permintaan.url.encodedPath.endsWith(it) }
-        val token = if (publik) null else runBlocking { sesi.accessToken() }
-        rantai.proceed(
-            if (token == null) permintaan
-            else permintaan.newBuilder().header("Authorization", "Bearer $token").build()
-        )
+        val token = if (permintaan.publik()) null else runBlocking { simpanan.accessToken() }
+        rantai.proceed(if (token == null) permintaan else permintaan.denganToken(token))
     }
 
-    private val okHttp = OkHttpClient.Builder()
+    private val okHttpDasar = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
-        .addInterceptor(penyisipToken)
         .build()
 
-    private val retrofit = Retrofit.Builder()
+    // Pembaruan token memakai klien tanpa Authenticator supaya tidak memanggil dirinya sendiri.
+    private val authTanpaToken = retrofit(okHttpDasar).create(AuthApi::class.java)
+    val pembaru = PembaruToken(simpanan) { authTanpaToken.refresh(RefreshRequest(it)) }
+
+    // REQ-10: saat dibalas 401, token diperbarui satu kali lalu request diulang satu kali.
+    private val pembaruOtomatis = Authenticator { _, respons ->
+        val tokenGagal = respons.request.header(HEADER)?.removePrefix(AWALAN)
+        if (respons.request.publik() || respons.priorResponse != null || tokenGagal == null) {
+            return@Authenticator null
+        }
+        when (val hasil = runBlocking { pembaru.perbarui(tokenGagal) }) {
+            is HasilPembaruan.Berhasil -> respons.request.denganToken(hasil.accessToken)
+            else -> null
+        }
+    }
+
+    private val utama = retrofit(
+        okHttpDasar.newBuilder().addInterceptor(penyisipToken).authenticator(pembaruOtomatis).build()
+    )
+    val auth: AuthApi = utama.create(AuthApi::class.java)
+    val news: NewsApi = utama.create(NewsApi::class.java)
+
+    private fun retrofit(klien: OkHttpClient) = Retrofit.Builder()
         .baseUrl(BuildConfig.BASE_URL)
-        .client(okHttp)
+        .client(klien)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
 
-    val auth: AuthApi = retrofit.create(AuthApi::class.java)
+    private fun Request.publik() = PUBLIK.any { url.encodedPath.endsWith(it) }
+    private fun Request.denganToken(token: String) = newBuilder().header(HEADER, AWALAN + token).build()
 
     companion object {
         // Kolom yang belum dipakai aplikasi diabaikan, bukan membuat aplikasi gagal.
         val json = Json { ignoreUnknownKeys = true }
 
+        private const val HEADER = "Authorization"
+        private const val AWALAN = "Bearer "
         private val PUBLIK = listOf("/auth/register", "/auth/login", "/auth/google", "/auth/refresh")
     }
 }

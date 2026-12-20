@@ -6,10 +6,12 @@ import com.ikhlas234.ruangpasar.data.remote.AuthData
 import com.ikhlas234.ruangpasar.data.remote.UserDto
 import com.ikhlas234.ruangpasar.data.repository.AuthRepository
 import com.ikhlas234.ruangpasar.data.repository.Hasil
+import com.ikhlas234.ruangpasar.data.repository.SesiAwal
 import com.ikhlas234.ruangpasar.util.KategoriBerita
 import com.ikhlas234.ruangpasar.util.Teks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -40,6 +42,11 @@ class AuthViewModelTest {
         var hasilMinat: Hasil<UserDto> = Hasil.TidakTerhubung,
     ) : AuthRepository {
         val permintaan = mutableListOf<String>()
+        val kiriman get() = permintaan.filter { it != "sesi" }
+        override val sesiBerakhir = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        var sesiAwal: SesiAwal = SesiAwal.TidakAda
+        override suspend fun periksaSesi() = sesiAwal.also { permintaan += "sesi" }
+        override suspend fun keluar() { permintaan += "keluar" }
         override val akunTersimpan = flowOf<AkunTersimpan?>(null)
         override val pengguna = flowOf<PenggunaSesi?>(null)
         override suspend fun register(nama: String, email: String, kataSandi: String, minat: List<String>) =
@@ -68,7 +75,7 @@ class AuthViewModelTest {
         vm.login()
         vm.lanjutKeMinat()
         vm.daftarSekarang()
-        assertTrue(repo.permintaan.isEmpty())
+        assertTrue(repo.kiriman.isEmpty())
         assertNull(vm.state.value.tujuan)
     }
 
@@ -94,7 +101,7 @@ class AuthViewModelTest {
         vm.cobaLagi()
         val s = vm.tunggu { it.tujuan == TujuanAuth.BERANDA }
         assertEquals("", s.loginSandi)
-        assertEquals(2, repo.permintaan.size)
+        assertEquals(2, repo.kiriman.size)
     }
 
     @Test
@@ -109,7 +116,7 @@ class AuthViewModelTest {
         val s = vm.tunggu { it.tujuan == TujuanAuth.LOGIN }
         assertEquals("sinta@mail.com", s.loginEmail)
         assertEquals("", s.sandi)
-        assertEquals(listOf("register Sinta Dewi sinta@mail.com [EDUKASI]"), repo.permintaan)
+        assertEquals(listOf("register Sinta Dewi sinta@mail.com [EDUKASI]"), repo.kiriman)
     }
 
     @Test
@@ -134,7 +141,7 @@ class AuthViewModelTest {
         vm.pilihMinat(KategoriBerita.KRIPTO_WEB3)
         vm.daftarSekarang()
         vm.tunggu { it.tujuan == TujuanAuth.BERANDA }
-        assertEquals(listOf("google", "minat Sinta Dewi [KRIPTO_WEB3]"), repo.permintaan)
+        assertEquals(listOf("google", "minat Sinta Dewi [KRIPTO_WEB3]"), repo.kiriman)
     }
 
     @Test
@@ -143,5 +150,43 @@ class AuthViewModelTest {
         vm.mulaiGoogle()
         vm.masukDenganGoogle("token")
         vm.tunggu { it.tujuan == TujuanAuth.BERANDA }
+    }
+
+    @Test
+    fun sesi_tersimpan_membuka_beranda() {
+        val repo = RepoTiruan().apply { sesiAwal = SesiAwal.Lanjut(PenggunaSesi("Sinta", "s@mail.com", "USER")) }
+        assertEquals(TujuanAuth.BERANDA, AuthViewModel(repo).state.value.tujuan)
+    }
+
+    @Test
+    fun google_yang_belum_memilih_minat_dibawa_ke_pilih_minat() {
+        val repo = RepoTiruan().apply { sesiAwal = SesiAwal.Lanjut(PenggunaSesi("Sinta", "s@mail.com", "USER", perluMinat = true)) }
+        val s = AuthViewModel(repo).state.value
+        assertEquals(TujuanAuth.PILIH_MINAT, s.tujuan)
+        assertEquals("Sinta", s.namaGoogleBaru)
+    }
+
+    @Test
+    fun server_mati_saat_dibuka_tidak_menghapus_sesi() {
+        val repo = RepoTiruan().apply { sesiAwal = SesiAwal.TidakTerhubung }
+        val vm = AuthViewModel(repo)
+        assertTrue(vm.state.value.pesan!!.bisaCobaLagi)
+        assertNull(vm.state.value.tujuan)
+        repo.sesiAwal = SesiAwal.Lanjut(PenggunaSesi("Sinta", "s@mail.com", "USER"))
+        vm.cobaLagi()
+        assertEquals(TujuanAuth.BERANDA, vm.state.value.tujuan)
+    }
+
+    @Test
+    fun sesi_berakhir_dan_logout_membuka_login_bersih() {
+        val repo = RepoTiruan()
+        val vm = AuthViewModel(repo)
+        repo.sesiBerakhir.tryEmit(Unit)
+        assertEquals(TujuanAuth.LOGIN_BERSIH, vm.state.value.tujuan)
+        assertTrue(vm.state.value.pesan != null)
+        vm.tujuanDicapai()
+        vm.keluar()
+        assertEquals(TujuanAuth.LOGIN_BERSIH, vm.state.value.tujuan)
+        assertEquals(listOf("keluar"), repo.kiriman)
     }
 }

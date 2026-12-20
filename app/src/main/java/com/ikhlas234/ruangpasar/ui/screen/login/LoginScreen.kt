@@ -23,10 +23,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -61,12 +64,13 @@ fun LoginScreen(
     state: AuthUiState,
     akun: AkunTersimpan?,
     vm: AuthViewModel,
-    kembali: () -> Unit,
+    kembali: (() -> Unit)?,
     keDaftar: () -> Unit,
     masukGoogle: () -> Unit,
 ) {
     var dialogLupaSandi by rememberSaveable { mutableStateOf(false) }
     val fokus = LocalFocusManager.current
+    val fokusSandi = remember { FocusRequester() }
     val kirim = {
         fokus.clearFocus()
         vm.login()
@@ -96,6 +100,8 @@ fun LoginScreen(
             ikon = R.drawable.ic_email,
             galat = state.galat[FieldAkun.LOGIN_EMAIL],
             keyboard = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+            // Langsung ke kata sandi, bukan ke tombol Pilih pada kartu akun tersimpan.
+            aksiKeyboard = KeyboardActions(onNext = { fokusSandi.requestFocus() }),
             aktif = !state.sedangProses,
         )
         Spacer(Modifier.height(12.dp))
@@ -107,6 +113,7 @@ fun LoginScreen(
             nilai = state.loginSandi,
             ubah = vm::isiLoginSandi,
             label = stringResource(R.string.kata_sandi),
+            modifier = Modifier.focusRequester(fokusSandi),
             galat = state.galat[FieldAkun.LOGIN_SANDI],
             keyboard = KeyboardOptions(imeAction = ImeAction.Done),
             aksiKeyboard = KeyboardActions(onDone = { kirim() }),

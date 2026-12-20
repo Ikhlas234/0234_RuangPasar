@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,9 +30,10 @@ import com.ikhlas234.ruangpasar.ui.screen.komponen.TombolUtama
 import com.ikhlas234.ruangpasar.ui.theme.DiAtasLime
 import com.ikhlas234.ruangpasar.ui.theme.HijauLime
 
-// Layar 1 mockup USER, rute splash (REQ-1). Pemeriksaan sesi tersimpan ditambahkan bersama Beranda.
+// Layar 1 mockup USER, rute splash (REQ-1). Tombol disembunyikan selama sesi tersimpan diperiksa.
 @Composable
 fun SplashScreen(
+    memeriksaSesi: Boolean,
     sedangProses: Boolean,
     keLogin: () -> Unit,
     keDaftar: () -> Unit,
@@ -65,6 +67,10 @@ fun SplashScreen(
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            if (memeriksaSesi) {
+                CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 48.dp))
+                return@Column
             }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 TombolUtama(stringResource(R.string.masuk), keLogin)

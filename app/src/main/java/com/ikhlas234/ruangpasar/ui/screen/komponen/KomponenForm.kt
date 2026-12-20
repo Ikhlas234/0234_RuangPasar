@@ -81,10 +81,12 @@ fun KerangkaForm(
 
 // Baris atas: tombol kembali, judul, dan keterangan langkah.
 @Composable
-fun BarisAtas(kembali: () -> Unit, judul: String = "", langkah: String = "", progres: Float? = null) {
+fun BarisAtas(kembali: (() -> Unit)?, judul: String = "", langkah: String = "", progres: Float? = null) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = kembali) {
-            Icon(painterResource(R.drawable.ic_kembali), stringResource(R.string.kembali), tint = MaterialTheme.colorScheme.onBackground)
+        if (kembali != null) {
+            IconButton(onClick = kembali) {
+                Icon(painterResource(R.drawable.ic_kembali), stringResource(R.string.kembali), tint = MaterialTheme.colorScheme.onBackground)
+            }
         }
         Text(
             judul,

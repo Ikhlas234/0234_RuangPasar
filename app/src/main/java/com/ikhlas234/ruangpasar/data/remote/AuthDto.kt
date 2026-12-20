@@ -32,6 +32,16 @@ data class LoginRequest(val email: String, val password: String)
 @Serializable
 data class GoogleLoginRequest(@SerialName("id_token") val idToken: String)
 
+// POST /api/auth/refresh (REQ-7): refresh token lama ditukar dengan pasangan baru
+@Serializable
+data class RefreshRequest(@SerialName("refresh_token") val refreshToken: String)
+
+@Serializable
+data class TokenBaru(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("refresh_token") val refreshToken: String,
+)
+
 // PUT /api/users/me (REQ-65), dipakai pengguna Google baru setelah memilih minat
 @Serializable
 data class UbahProfilRequest(

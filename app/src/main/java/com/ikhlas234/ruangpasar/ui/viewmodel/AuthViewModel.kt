@@ -5,8 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.local.AkunTersimpan
+import com.ikhlas234.ruangpasar.data.local.PenggunaSesi
 import com.ikhlas234.ruangpasar.data.repository.AuthRepository
 import com.ikhlas234.ruangpasar.data.repository.Hasil
+import com.ikhlas234.ruangpasar.data.repository.SesiAwal
 import com.ikhlas234.ruangpasar.util.KategoriBerita
 import com.ikhlas234.ruangpasar.util.Teks
 import com.ikhlas234.ruangpasar.util.ValidasiAkun
@@ -20,7 +22,8 @@ import kotlinx.coroutines.launch
 
 enum class FieldAkun { LOGIN_EMAIL, LOGIN_SANDI, NAMA, EMAIL, SANDI, KONFIRMASI, SETUJU, MINAT }
 
-enum class TujuanAuth { LOGIN, REGISTER, PILIH_MINAT, BERANDA }
+// LOGIN_BERSIH = Login dengan back stack dibersihkan (REQ-11, REQ-12)
+enum class TujuanAuth { LOGIN, LOGIN_BERSIH, REGISTER, PILIH_MINAT, BERANDA }
 
 data class PesanAuth(val teks: Teks, val bisaCobaLagi: Boolean = false)
 
@@ -37,6 +40,8 @@ data class AuthUiState(
     val namaGoogleBaru: String? = null,
     val galat: Map<FieldAkun, Teks> = emptyMap(),
     val sedangProses: Boolean = false,
+    // Splash sedang memeriksa refresh token tersimpan (REQ-1).
+    val memeriksaSesi: Boolean = false,
     val pesan: PesanAuth? = null,
     val tujuan: TujuanAuth? = null,
 )
@@ -45,13 +50,54 @@ data class AuthUiState(
 // karena registrasi dua langkah memakai data yang sama.
 class AuthViewModel(private val repo: AuthRepository) : ViewModel() {
 
-    private val _state = MutableStateFlow(AuthUiState())
+    private val _state = MutableStateFlow(AuthUiState(memeriksaSesi = true))
     val state: StateFlow<AuthUiState> = _state.asStateFlow()
 
     val akunTersimpan: StateFlow<AkunTersimpan?> =
         repo.akunTersimpan.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    val pengguna: StateFlow<PenggunaSesi?> =
+        repo.pengguna.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     private var aksiTerakhir: (() -> Unit)? = null
+
+    init {
+        viewModelScope.launch {
+            repo.sesiBerakhir.collect {
+                _state.value = AuthUiState(
+                    pesan = PesanAuth(teks(R.string.sesi_berakhir)),
+                    tujuan = TujuanAuth.LOGIN_BERSIH,
+                )
+            }
+        }
+        periksaSesi()
+    }
+
+    // ---------- Sesi tersimpan (REQ-1) dan Logout (REQ-12)
+    private fun periksaSesi() {
+        aksiTerakhir = ::periksaSesi
+        _state.update { it.copy(memeriksaSesi = true, pesan = null) }
+        viewModelScope.launch {
+            when (val sesi = repo.periksaSesi()) {
+                is SesiAwal.Lanjut -> _state.value =
+                    if (sesi.pengguna.perluMinat) {
+                        AuthUiState(namaGoogleBaru = sesi.pengguna.nama, tujuan = TujuanAuth.PILIH_MINAT)
+                    } else {
+                        AuthUiState(tujuan = TujuanAuth.BERANDA)
+                    }
+                SesiAwal.TidakAda -> _state.update { it.copy(memeriksaSesi = false) }
+                SesiAwal.Berakhir -> Unit // pesan dan pindah layar lewat sesiBerakhir
+                SesiAwal.TidakTerhubung -> _state.update {
+                    it.copy(memeriksaSesi = false, pesan = PesanAuth(teks(R.string.galat_jaringan), bisaCobaLagi = true))
+                }
+            }
+        }
+    }
+
+    fun keluar(): Unit = jalankan(::keluar) {
+        repo.keluar()
+        _state.value = AuthUiState(tujuan = TujuanAuth.LOGIN_BERSIH)
+    }
 
     // ---------- Isian form. Galat sebuah field hilang begitu isinya diubah.
     fun isiLoginEmail(v: String) = ubah(FieldAkun.LOGIN_EMAIL) { it.copy(loginEmail = v) }

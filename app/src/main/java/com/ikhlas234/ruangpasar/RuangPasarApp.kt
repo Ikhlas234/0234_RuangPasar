@@ -10,5 +10,5 @@ import com.ikhlas234.ruangpasar.data.repository.AuthRepositoryImpl
 class RuangPasarApp : Application() {
     private val sesi by lazy { SesiStore(this) }
     private val api by lazy { ApiClient(sesi) }
-    val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api.auth, sesi) }
+    val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api.auth, sesi, api.pembaru) }
 }

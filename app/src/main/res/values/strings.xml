@@ -83,4 +83,49 @@
 
     <!-- Beranda (mockup USER 5, REQ-14) -->
     <string name="selamat_datang">Selamat datang, %1$s</string>
+    <string name="berita_hari_ini">berita hari ini</string>
+    <string name="jurnal_hari_ini">jurnal hari ini</string>
+    <string name="cari_berita">Cari berita, emiten, atau topik</string>
+    <string name="cari_suara">Cari dengan suara</string>
+    <string name="cari_suara_petunjuk">Sebutkan berita yang dicari</string>
+    <string name="cari_suara_tidak_ada">Pencarian suara tidak tersedia di perangkat ini</string>
+    <string name="hapus_pencarian">Hapus pencarian</string>
+    <string name="urutkan">Urutkan berita</string>
+    <string name="urutan_terbaru">Terbaru</string>
+    <string name="urutan_terlama">Terlama</string>
+    <string name="urutan_tersingkat">Waktu baca tersingkat</string>
+    <string name="untukmu">Untukmu</string>
+    <string name="katalis_berita">Katalis &amp; Berita Terkini</string>
+    <string name="lihat_semua">Lihat Semua</string>
+    <string name="baca_analisis">Baca Analisis</string>
+    <string name="notifikasi">Notifikasi</string>
+    <string name="notifikasi_baru">Notifikasi, ada berita baru</string>
+    <string name="sudah_disimpan">Tersimpan di Koleksi</string>
+    <string name="belum_disimpan">Simpan ke Koleksi</string>
+    <string name="alya_ai">Alya AI</string>
+    <string name="berita_kosong">Belum ada berita yang cocok</string>
+    <string name="berita_gagal">Berita belum bisa dimuat</string>
+    <string name="reset_filter">Reset Filter</string>
+    <string name="menyusul">Bagian ini belum tersedia</string>
+
+    <!-- Waktu relatif (REQ-17) -->
+    <string name="waktu_baru_saja">Baru saja</string>
+    <string name="waktu_menit">%1$d mnt lalu</string>
+    <string name="waktu_jam">%1$d jam lalu</string>
+    <string name="waktu_hari">%1$d hari lalu</string>
+
+    <!-- Bottom Navigation (SRS 4.1) -->
+    <string name="tab_beranda">Beranda</string>
+    <string name="tab_jelajahi">Jelajahi</string>
+    <string name="tab_koleksi">Koleksi</string>
+    <string name="tab_jurnal">Jurnal</string>
+    <string name="tab_profil">Profil</string>
+
+    <!-- Sesi (REQ-11, REQ-12) -->
+    <string name="sesi_berakhir">Sesi berakhir, silakan masuk kembali</string>
+    <string name="keluar_akun">Keluar dari Akun (Logout)</string>
+    <string name="keluar_tanya">Keluar dari akun?</string>
+    <string name="keluar_isi">Kamu perlu masuk lagi untuk membuka berita dan jurnal.</string>
+    <string name="keluar">Keluar</string>
+    <string name="batal">Batal</string>
 </resources>
