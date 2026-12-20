@@ -18,6 +18,7 @@ val KuningSedang = Color(0xFFFFCF7A)    // kekuatan kata sandi Sedang
 val ChipAktif = Color(0xFF34401F)
 val DiAtasChipAktif = Color(0xFFDDF7B0)
 val LatarSambutan = Color(0xFF2C3624)
+val TeksSambutan = Color(0xFFC9D9B0)
 val LatarBadge = Color(0xFF2A302B)
 val LatarDialog = Color(0xFF1F251F)
 val JalurProgres = Color(0xFF2A302B)

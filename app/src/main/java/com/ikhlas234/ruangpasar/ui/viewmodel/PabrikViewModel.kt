@@ -9,7 +9,7 @@ import com.ikhlas234.ruangpasar.RuangPasarApp
 // SRS 5.4: ViewModel menerima Repository melalui konstruktor.
 val PabrikViewModel = viewModelFactory {
     initializer { AuthViewModel(aplikasi().authRepository) }
-    initializer { HomeViewModel(aplikasi().authRepository) }
+    initializer { HomeViewModel(aplikasi().newsRepository, aplikasi().authRepository) }
 }
 
 private fun CreationExtras.aplikasi() = this[APPLICATION_KEY] as RuangPasarApp

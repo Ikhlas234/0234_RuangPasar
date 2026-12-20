@@ -1,37 +1,65 @@
 package com.ikhlas234.ruangpasar.ui.navigation
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.ui.screen.home.HomeScreen
 import com.ikhlas234.ruangpasar.ui.screen.komponen.aksiMasukGoogle
 import com.ikhlas234.ruangpasar.ui.screen.login.LoginScreen
+import com.ikhlas234.ruangpasar.ui.screen.profile.ProfileScreen
 import com.ikhlas234.ruangpasar.ui.screen.register.RegisterInterestScreen
 import com.ikhlas234.ruangpasar.ui.screen.register.RegisterScreen
 import com.ikhlas234.ruangpasar.ui.screen.splash.SplashScreen
+import com.ikhlas234.ruangpasar.ui.theme.ChipAktif
+import com.ikhlas234.ruangpasar.ui.theme.DiAtasChipAktif
+import com.ikhlas234.ruangpasar.ui.theme.DiAtasLime
+import com.ikhlas234.ruangpasar.ui.theme.HijauLime
+import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
+import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.ui.viewmodel.AuthViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.HomeViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.PabrikViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.PesanAuth
 import com.ikhlas234.ruangpasar.ui.viewmodel.TujuanAuth
+import kotlinx.coroutines.launch
 
 // Nama rute mengikuti SRS Tabel 4.1.
 object Rute {
@@ -40,6 +68,19 @@ object Rute {
     const val REGISTER = "register"
     const val REGISTER_INTEREST = "register_interest"
     const val HOME = "home"
+    const val EXPLORE = "explore"
+    const val COLLECTION = "collection"
+    const val JOURNAL = "journal"
+    const val PROFILE = "profile"
+}
+
+// Bottom Navigation 5 tab (SRS 4.1)
+private enum class Tab(val rute: String, @StringRes val label: Int, @DrawableRes val ikon: Int, val alya: Boolean = true) {
+    BERANDA(Rute.HOME, R.string.tab_beranda, R.drawable.ic_beranda),
+    JELAJAHI(Rute.EXPLORE, R.string.tab_jelajahi, R.drawable.ic_jelajahi),
+    KOLEKSI(Rute.COLLECTION, R.string.tab_koleksi, R.drawable.ic_bookmark, alya = false),
+    JURNAL(Rute.JOURNAL, R.string.tab_jurnal, R.drawable.ic_jurnal),
+    PROFIL(Rute.PROFILE, R.string.tab_profil, R.drawable.ic_orang),
 }
 
 @Composable
@@ -52,6 +93,28 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
 
+    val lingkup = rememberCoroutineScope()
+    val tabAktif = nav.currentBackStackEntryAsState().value?.destination?.route.let { r -> Tab.entries.find { it.rute == r } }
+    val tampilkan: (Int) -> Unit = { id ->
+        lingkup.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(context.getString(id))
+        }
+    }
+    val menyusul = { tampilkan(R.string.menyusul) }
+    val bukaTab: (Tab) -> Unit = { tab ->
+        nav.navigate(tab.rute) {
+            popUpTo(Rute.HOME) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    // Pindah akun: isi tab milik pengguna sebelumnya tidak boleh dipulihkan.
+    fun bukaBersih(rute: String) {
+        nav.navigate(rute) { popUpTo(nav.graph.id) { inclusive = true } }
+        Tab.entries.forEach { nav.clearBackStack(it.rute) }
+    }
+
     LaunchedEffect(state.tujuan) {
         when (state.tujuan) {
             null -> return@LaunchedEffect
@@ -59,20 +122,12 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
             TujuanAuth.REGISTER -> if (!nav.popBackStack(Rute.REGISTER, inclusive = false)) nav.navigate(Rute.REGISTER)
             TujuanAuth.PILIH_MINAT -> nav.navigate(Rute.REGISTER_INTEREST) { launchSingleTop = true }
             // Back stack dibersihkan supaya tombol kembali tidak membuka layar login lagi.
-            TujuanAuth.LOGIN_BERSIH -> nav.navigate(Rute.LOGIN) { popUpTo(nav.graph.id) { inclusive = true } }
-            TujuanAuth.BERANDA -> nav.navigate(Rute.HOME) { popUpTo(nav.graph.id) { inclusive = true } }
+            TujuanAuth.BERANDA -> bukaBersih(Rute.HOME)
+            TujuanAuth.LOGIN_BERSIH -> bukaBersih(Rute.LOGIN)
         }
         vm.tujuanDicapai()
     }
-    LaunchedEffect(state.pesan) {
-        val pesan = state.pesan ?: return@LaunchedEffect
-        val hasil = snackbar.showSnackbar(
-            pesan.teks.baca(context),
-            actionLabel = if (pesan.bisaCobaLagi) context.getString(R.string.coba_lagi) else null,
-        )
-        vm.pesanSudahTampil()
-        if (hasil == SnackbarResult.ActionPerformed) vm.cobaLagi()
-    }
+    TampilkanPesan(state.pesan, snackbar, vm::pesanSudahTampil, vm::cobaLagi)
 
     // Selama permintaan diproses, tombol kembali dan tautan ditahan supaya hasilnya tidak muncul di layar lain.
     val mundur: () -> Unit = {
@@ -91,13 +146,22 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar, Modifier.imePadding()) },
+        bottomBar = { if (tabAktif != null) BilahTab(tabAktif, bukaTab) },
+        floatingActionButton = {
+            // SRS 4.1, REQ-45: tombol melayang Alya AI di Beranda, Jelajahi, Jurnal, dan Profil.
+            if (tabAktif?.alya == true) {
+                FloatingActionButton(menyusul, containerColor = HijauLime, contentColor = DiAtasLime) {
+                    Icon(painterResource(R.drawable.ic_alya), stringResource(R.string.alya_ai))
+                }
+            }
+        },
     ) { tepi ->
         NavHost(nav, Rute.SPLASH, Modifier.padding(tepi).consumeWindowInsets(tepi).imePadding()) {
             composable(Rute.SPLASH) {
                 SplashScreen(state.memeriksaSesi, state.sedangProses, { pindah(Rute.LOGIN) }, { pindah(Rute.REGISTER) }, masukGoogle)
             }
             composable(Rute.LOGIN) {
-                // Setelah sesi berakhir, Login menjadi layar pertama dan tidak punya tombol kembali.
+                // Setelah logout atau sesi berakhir, Login menjadi layar pertama dan tidak punya tombol kembali.
                 val adaSebelumnya = nav.previousBackStackEntry != null
                 BackHandler(enabled = adaSebelumnya, onBack = mundur)
                 LoginScreen(state, akun, vm, mundur.takeIf { adaSebelumnya }, { pindah(Rute.REGISTER) }, masukGoogle)
@@ -115,8 +179,66 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                 RegisterInterestScreen(state, vm, kembali)
             }
             composable(Rute.HOME) {
-                HomeScreen(viewModel<HomeViewModel>(factory = PabrikViewModel))
+                val beranda = viewModel<HomeViewModel>(factory = PabrikViewModel)
+                val berandaState by beranda.state.collectAsStateWithLifecycle()
+                TampilkanPesan(berandaState.pesan, snackbar, beranda::pesanSudahTampil, beranda::cobaLagi)
+                HomeScreen(
+                    vm = beranda,
+                    bukaProfil = { bukaTab(Tab.PROFIL) },
+                    bukaJelajahi = { bukaTab(Tab.JELAJAHI) },
+                    suaraTidakAda = { tampilkan(R.string.cari_suara_tidak_ada) },
+                    menyusul = menyusul,
+                )
+            }
+            listOf(Tab.JELAJAHI, Tab.KOLEKSI, Tab.JURNAL).forEach { tab -> composable(tab.rute) { TabMenyusul(tab.label) } }
+            composable(Rute.PROFILE) {
+                val pengguna by vm.pengguna.collectAsStateWithLifecycle()
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    ProfileScreen(pengguna, state.sedangProses, vm::keluar)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun TampilkanPesan(pesan: PesanAuth?, snackbar: SnackbarHostState, selesai: () -> Unit, cobaLagi: () -> Unit) {
+    val context = LocalContext.current
+    LaunchedEffect(pesan) {
+        if (pesan == null) return@LaunchedEffect
+        val hasil = snackbar.showSnackbar(
+            pesan.teks.baca(context),
+            actionLabel = if (pesan.bisaCobaLagi) context.getString(R.string.coba_lagi) else null,
+        )
+        selesai()
+        if (hasil == SnackbarResult.ActionPerformed) cobaLagi()
+    }
+}
+
+@Composable
+private fun BilahTab(aktif: Tab, buka: (Tab) -> Unit) {
+    NavigationBar(containerColor = PermukaanKartu) {
+        Tab.entries.forEach { tab ->
+            NavigationBarItem(
+                selected = tab == aktif,
+                onClick = { if (tab != aktif) buka(tab) },
+                icon = { Icon(painterResource(tab.ikon), null) },
+                label = { Text(stringResource(tab.label), fontSize = 11.sp, maxLines = 1) },
+                colors = NavigationBarItemDefaults.colors(
+                    indicatorColor = ChipAktif,
+                    selectedIconColor = DiAtasChipAktif,
+                    selectedTextColor = DiAtasChipAktif,
+                ),
+            )
+        }
+    }
+}
+
+// Tab yang layarnya dibuat pada tahap berikutnya.
+@Composable
+private fun TabMenyusul(@StringRes judul: Int) {
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text(stringResource(judul), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
+        Text(stringResource(R.string.menyusul), color = TeksRedup, modifier = Modifier.padding(top = 8.dp))
     }
 }
