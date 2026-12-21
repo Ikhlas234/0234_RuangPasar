@@ -28,8 +28,8 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 | No | Fitur (SRS) | Status |
 |---|---|---|
 | 3.1 | Autentikasi JWT, Google Sign-In & Otorisasi Peran | Selesai: Splash, Login, Daftar Akun, Pilih Minat, Masuk dengan Google, token terenkripsi, masuk otomatis, pembaruan token, sesi berakhir, dan Logout |
-| 3.2 | Manajemen Berita Pasar (Beranda & Jelajahi) | Sebagian: Beranda (ringkasan hari ini, pencarian teks dan suara, chip, urutan, kartu berita) selesai; Jelajahi, Detail Berita, dan Form Berita belum |
-| 3.3 | Manajemen Jurnal Analisis & Intel Pasar | Belum dikerjakan |
+| 3.2 | Manajemen Berita Pasar (Beranda & Jelajahi) | Sebagian: Beranda, Jelajahi, Detail Berita, dan hapus berita oleh ADMIN selesai; Form Berita (tulis dan edit) belum |
+| 3.3 | Manajemen Jurnal Analisis & Intel Pasar | Sebagian: tab Jurnal, Detail Jurnal, dan hapus jurnal oleh ADMIN selesai; Form Jurnal (tulis dan edit) belum |
 | 3.4 | Koleksi Bookmark & Catatan Belajar | Belum dikerjakan |
 | 3.5 | Asisten Alya AI & Riwayat Analisis | Belum dikerjakan |
 | 3.6 | Ringkasan File Lokal (.pdf / .txt) | Belum dikerjakan |
@@ -54,3 +54,10 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 | Tambah layar Daftar Akun dua langkah dan Pilih Minat | [dde3aee](https://github.com/Ikhlas234/0234_RuangPasar/commit/dde3aee) |
 | Tambah masuk otomatis, pembaruan token (Authenticator dan Mutex), dan penanganan sesi berakhir | [f940653](https://github.com/Ikhlas234/0234_RuangPasar/commit/f940653) |
 | Tambah layar Beranda, Bottom Navigation 5 tab, dan Logout | [278d700](https://github.com/Ikhlas234/0234_RuangPasar/commit/278d700) |
+
+### Minggu 4 (21 – 27 Desember 2026)
+
+| Pekerjaan | Commit |
+|---|---|
+| Tambah layar Jelajahi (kartu unggulan, paging 20 item) dan Detail Berita, dengan hapus berita khusus ADMIN | [aa3940e](https://github.com/Ikhlas234/0234_RuangPasar/commit/aa3940e) |
+| Tambah layar Jurnal (label edisi, jurnal unggulan, Koleksi Jurnal Terkurasi) dan Detail Jurnal | [0442198](https://github.com/Ikhlas234/0234_RuangPasar/commit/0442198) |
