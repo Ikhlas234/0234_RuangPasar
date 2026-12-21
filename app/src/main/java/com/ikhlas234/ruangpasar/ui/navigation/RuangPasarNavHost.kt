@@ -41,9 +41,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.ikhlas234.ruangpasar.R
+import com.ikhlas234.ruangpasar.ui.screen.explore.ExploreScreen
 import com.ikhlas234.ruangpasar.ui.screen.home.HomeScreen
 import com.ikhlas234.ruangpasar.ui.screen.komponen.aksiMasukGoogle
 import com.ikhlas234.ruangpasar.ui.screen.login.LoginScreen
+import com.ikhlas234.ruangpasar.ui.screen.news.NewsDetailScreen
 import com.ikhlas234.ruangpasar.ui.screen.profile.ProfileScreen
 import com.ikhlas234.ruangpasar.ui.screen.register.RegisterInterestScreen
 import com.ikhlas234.ruangpasar.ui.screen.register.RegisterScreen
@@ -55,7 +57,9 @@ import com.ikhlas234.ruangpasar.ui.theme.HijauLime
 import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.ui.viewmodel.AuthViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.ExploreViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.HomeViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.NewsDetailViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.PabrikViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.PesanAuth
 import com.ikhlas234.ruangpasar.ui.viewmodel.TujuanAuth
@@ -72,6 +76,11 @@ object Rute {
     const val COLLECTION = "collection"
     const val JOURNAL = "journal"
     const val PROFILE = "profile"
+    const val NEWS_DETAIL = "news_detail/{id}"
+    const val JOURNAL_DETAIL = "journal_detail/{id}"
+
+    fun detailBerita(id: Long) = "news_detail/$id"
+    fun detailJurnal(id: Long) = "journal_detail/$id"
 }
 
 // Bottom Navigation 5 tab (SRS 4.1)
@@ -102,6 +111,10 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
         }
     }
     val menyusul = { tampilkan(R.string.menyusul) }
+    val pengguna by vm.pengguna.collectAsStateWithLifecycle()
+    val admin = pengguna?.role == "ADMIN"
+    val bukaBerita: (Long) -> Unit = { nav.navigate(Rute.detailBerita(it)) { launchSingleTop = true } }
+    val suaraTidakAda = { tampilkan(R.string.cari_suara_tidak_ada) }
     val bukaTab: (Tab) -> Unit = { tab ->
         nav.navigate(tab.rute) {
             popUpTo(Rute.HOME) { saveState = true }
@@ -186,18 +199,43 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                     vm = beranda,
                     bukaProfil = { bukaTab(Tab.PROFIL) },
                     bukaJelajahi = { bukaTab(Tab.JELAJAHI) },
-                    suaraTidakAda = { tampilkan(R.string.cari_suara_tidak_ada) },
+                    bukaBerita = bukaBerita,
+                    suaraTidakAda = suaraTidakAda,
                     menyusul = menyusul,
                 )
             }
-            listOf(Tab.JELAJAHI, Tab.KOLEKSI, Tab.JURNAL).forEach { tab -> composable(tab.rute) { TabMenyusul(tab.label) } }
+            composable(Rute.EXPLORE) {
+                val jelajahi = viewModel<ExploreViewModel>(factory = PabrikViewModel)
+                val daftar by jelajahi.daftar.collectAsStateWithLifecycle()
+                TampilkanPesan(daftar.pesan, snackbar, jelajahi::pesanSudahTampil, jelajahi::cobaLagi)
+                ExploreScreen(jelajahi, admin, bukaBerita, suaraTidakAda, menyusul)
+            }
+            composable(Rute.JOURNAL) { TabMenyusul(Tab.JURNAL.label) }
+            composable(Rute.COLLECTION) { TabMenyusul(Tab.KOLEKSI.label) }
+            composable(Rute.NEWS_DETAIL) {
+                val detail = viewModel<NewsDetailViewModel>(factory = PabrikViewModel)
+                val s by detail.state.collectAsStateWithLifecycle()
+                TampilkanPesan(s.pesan, snackbar, detail::pesanSudahTampil, detail::cobaLagi)
+                SetelahDihapus(s.selesaiDihapus, snackbar) { nav.popBackStack() }
+                NewsDetailScreen(detail, admin, { nav.popBackStack() }, { tampilkan(R.string.sumber_tidak_bisa_dibuka) }, menyusul)
+            }
             composable(Rute.PROFILE) {
-                val pengguna by vm.pengguna.collectAsStateWithLifecycle()
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                     ProfileScreen(pengguna, state.sedangProses, vm::keluar)
                 }
             }
         }
+    }
+}
+
+// 3.2.2: setelah dihapus, kembali ke daftar lalu tampilkan Snackbar.
+@Composable
+private fun SetelahDihapus(pesan: String?, snackbar: SnackbarHostState, kembali: () -> Unit) {
+    val lingkup = rememberCoroutineScope()
+    LaunchedEffect(pesan) {
+        if (pesan == null) return@LaunchedEffect
+        kembali()
+        lingkup.launch { snackbar.showSnackbar(pesan) }
     }
 }
 

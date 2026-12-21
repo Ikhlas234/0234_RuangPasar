@@ -5,6 +5,8 @@ import com.ikhlas234.ruangpasar.data.local.SesiStore
 import com.ikhlas234.ruangpasar.data.remote.ApiClient
 import com.ikhlas234.ruangpasar.data.repository.AuthRepository
 import com.ikhlas234.ruangpasar.data.repository.AuthRepositoryImpl
+import com.ikhlas234.ruangpasar.data.repository.JournalRepository
+import com.ikhlas234.ruangpasar.data.repository.JournalRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.NewsRepository
 import com.ikhlas234.ruangpasar.data.repository.NewsRepositoryImpl
 
@@ -13,5 +15,6 @@ class RuangPasarApp : Application() {
     private val sesi by lazy { SesiStore(this) }
     private val api by lazy { ApiClient(sesi) }
     val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api.auth, sesi, api.pembaru) }
+    val journalRepository: JournalRepository by lazy { JournalRepositoryImpl(api.journals) }
     val newsRepository: NewsRepository by lazy { NewsRepositoryImpl(api.news, sesi) }
 }

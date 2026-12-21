@@ -16,6 +16,13 @@ object Waktu {
     fun hariIni(sekarang: Instant = Instant.now(), bahasa: Locale = Locale.forLanguageTag("id-ID")): String =
         format(sekarang, "EEEE, d MMM yyyy", bahasa)
 
+    // REQ-20, REQ-29: '24 Nov 2026'
+    fun tanggal(iso: String): String = try {
+        format(Instant.parse(iso), "d MMM yyyy", Locale.forLanguageTag("id-ID"))
+    } catch (e: DateTimeParseException) {
+        ""
+    }
+
     // REQ-17: '12 mnt lalu'. Lebih dari 7 hari ditampilkan sebagai tanggal.
     fun relatif(iso: String, sekarang: Instant = Instant.now()): Teks {
         val waktu = try {

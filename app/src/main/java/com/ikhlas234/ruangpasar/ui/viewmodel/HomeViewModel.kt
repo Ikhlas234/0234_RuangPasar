@@ -61,6 +61,9 @@ class HomeViewModel(private val news: NewsRepository, auth: AuthRepository) : Vi
 
     init {
         muat()
+        viewModelScope.launch {
+            news.dihapus.collect { id -> _state.update { s -> s.copy(berita = s.berita.filterNot { it.idNews == id }) } }
+        }
     }
 
     // Skenario Read & Search: request dikirim setelah berhenti mengetik 300 ms.

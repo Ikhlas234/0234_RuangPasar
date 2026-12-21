@@ -13,9 +13,11 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Path
 import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
 
@@ -55,6 +57,29 @@ interface NewsApi {
         @Query("page") page: Int? = null,
         @Query("limit") limit: Int? = null,
     ): Response<ApiResponse<List<BeritaDto>>>
+
+    @GET("news/{id}")
+    suspend fun detail(@Path("id") id: Long): Response<ApiResponse<BeritaDto>>
+
+    @DELETE("news/{id}")
+    suspend fun hapus(@Path("id") id: Long): Response<ApiResponse<JsonElement>>
+}
+
+// Endpoint jurnal (Tabel 4.2)
+interface JournalApi {
+    @GET("journals")
+    suspend fun daftar(
+        @Query("q") q: String? = null,
+        @Query("category") category: String? = null,
+        @Query("page") page: Int? = null,
+        @Query("limit") limit: Int? = null,
+    ): Response<ApiResponse<List<JurnalDto>>>
+
+    @GET("journals/{id}")
+    suspend fun detail(@Path("id") id: Long): Response<ApiResponse<JurnalDto>>
+
+    @DELETE("journals/{id}")
+    suspend fun hapus(@Path("id") id: Long): Response<ApiResponse<JsonElement>>
 }
 
 class ApiClient(simpanan: SimpananToken) {
@@ -93,6 +118,7 @@ class ApiClient(simpanan: SimpananToken) {
     )
     val auth: AuthApi = utama.create(AuthApi::class.java)
     val news: NewsApi = utama.create(NewsApi::class.java)
+    val journals: JournalApi = utama.create(JournalApi::class.java)
 
     private fun retrofit(klien: OkHttpClient) = Retrofit.Builder()
         .baseUrl(BuildConfig.BASE_URL)

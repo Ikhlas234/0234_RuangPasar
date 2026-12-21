@@ -56,6 +56,7 @@ class AuthViewModel(private val repo: AuthRepository) : ViewModel() {
     val akunTersimpan: StateFlow<AkunTersimpan?> =
         repo.akunTersimpan.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    // REQ-13, REQ-21, REQ-34: elemen khusus ADMIN dirender dari role sesi.
     val pengguna: StateFlow<PenggunaSesi?> =
         repo.pengguna.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

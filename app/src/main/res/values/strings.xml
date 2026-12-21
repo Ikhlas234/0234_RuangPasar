@@ -108,6 +108,51 @@
     <string name="reset_filter">Reset Filter</string>
     <string name="menyusul">Bagian ini belum tersedia</string>
 
+    <!-- Jelajahi dan Detail Berita (REQ-18, REQ-20, REQ-21, REQ-24) -->
+    <string name="jelajahi_judul">Jelajahi Berita Pasar</string>
+    <string name="semua">Semua</string>
+    <string name="unggulan">Unggulan</string>
+    <string name="menit_baca">%1$d mnt baca</string>
+    <string name="baca_panduan">Baca Panduan Lengkap</string>
+    <string name="kilas_berita">Kilas Berita Terbaru</string>
+    <string name="tanya_ai">Tanya AI</string>
+    <string name="tulis_berita">Tulis Berita</string>
+    <string name="oleh">Oleh %1$s</string>
+    <string name="baca_sumber">Baca sumber asli</string>
+    <string name="sumber_tidak_bisa_dibuka">Tautan sumber tidak bisa dibuka</string>
+    <string name="bookmark">Bookmark</string>
+    <string name="menu_admin">Menu ADMIN</string>
+    <string name="edit">Edit</string>
+    <string name="hapus">Hapus</string>
+    <string name="hapus_berita_tanya">Hapus berita ini?</string>
+    <string name="hapus_jurnal_tanya">Hapus jurnal ini?</string>
+    <string name="hapus_isi">Konten ini akan dihapus untuk semua pengguna dan juga hilang dari Koleksi mereka. Riwayat Alya AI tetap tersimpan.</string>
+    <string name="berita_tidak_ada">Berita tidak ditemukan</string>
+    <string name="jurnal_tidak_ada">Jurnal tidak ditemukan</string>
+    <string name="detail_gagal">Konten belum bisa dimuat</string>
+
+    <!-- Jurnal dan Detail Jurnal (REQ-27 sampai REQ-31, REQ-34) -->
+    <string name="jurnal_judul">Jurnal Analisis &amp; Intel Pasar</string>
+    <string name="jurnal_edisi">Jurnal Harian • Edisi %1$s • %2$s</string>
+    <string name="jurnal_jadwal">Terbit 3 edisi: Pagi, Siang, Sore</string>
+    <string name="cari_jurnal">Cari topik jurnal, emiten, atau tema riset</string>
+    <string name="semua_jurnal">Semua Jurnal</string>
+    <string name="tldr_ai">TL;DR AI Ready</string>
+    <string name="baca_jurnal">Baca Jurnal</string>
+    <string name="koleksi_jurnal">Koleksi Jurnal Terkurasi</string>
+    <string name="lihat_arsip">Lihat Arsip</string>
+    <string name="baca">Baca</string>
+    <string name="tulis_jurnal">Tulis Jurnal</string>
+    <string name="ringkas_ai">Ringkas dengan AI</string>
+    <string name="jurnal_kosong">Belum ada jurnal yang cocok</string>
+    <string name="jurnal_gagal">Jurnal belum bisa dimuat</string>
+    <string name="edisi">Edisi %1$s</string>
+    <string name="edisi_pagi">Pagi</string>
+    <string name="edisi_siang">Siang</string>
+    <string name="edisi_sore">Sore</string>
+    <string name="kategori_pasar_modal">Pasar Modal</string>
+    <string name="kategori_tech_global">Tech Global</string>
+
     <!-- Waktu relatif (REQ-17) -->
     <string name="waktu_baru_saja">Baru saja</string>
     <string name="waktu_menit">%1$d mnt lalu</string>

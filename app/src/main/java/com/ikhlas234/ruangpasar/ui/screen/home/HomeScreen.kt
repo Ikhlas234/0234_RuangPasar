@@ -66,6 +66,7 @@ fun HomeScreen(
     vm: HomeViewModel,
     bukaProfil: () -> Unit,
     bukaJelajahi: () -> Unit,
+    bukaBerita: (Long) -> Unit,
     suaraTidakAda: () -> Unit,
     menyusul: () -> Unit,
 ) {
@@ -107,7 +108,8 @@ fun HomeScreen(
             when {
                 state.memuat -> items(3, key = { "shimmer$it" }) { KartuShimmer() }
                 state.berita.isNotEmpty() -> items(state.berita, key = { it.idNews }) { berita ->
-                    KartuBerita(berita, stringResource(R.string.baca_analisis), tekanTombol = menyusul, tekanBookmark = menyusul)
+                    KartuBerita(berita, stringResource(R.string.baca_analisis), tekanTombol = { bukaBerita(berita.idNews) }, tekanBookmark = menyusul,
+                        modifier = Modifier.clickable { bukaBerita(berita.idNews) })
                 }
                 state.gagalMemuat -> item(key = "gagal") {
                     KeadaanKosong(stringResource(R.string.berita_gagal), stringResource(R.string.coba_lagi), vm::cobaLagi)

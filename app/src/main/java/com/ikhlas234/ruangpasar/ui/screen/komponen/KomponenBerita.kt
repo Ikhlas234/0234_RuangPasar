@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -50,7 +51,7 @@ import com.ikhlas234.ruangpasar.ui.theme.JalurProgres
 import com.ikhlas234.ruangpasar.ui.theme.LatarSambutan
 import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
-import com.ikhlas234.ruangpasar.util.KategoriBerita
+import com.ikhlas234.ruangpasar.util.labelKategori
 import com.ikhlas234.ruangpasar.util.Waktu
 
 private val BentukKartu = RoundedCornerShape(12.dp)
@@ -72,17 +73,7 @@ fun KartuBerita(
         GambarBerita(berita.imageUrl, Modifier.size(80.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val kategori = KategoriBerita.entries.find { it.name == berita.category }
-                Text(
-                    if (kategori != null) stringResource(kategori.label) else berita.category,
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp,
-                    color = DiAtasChipAktif,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .background(ChipAktif, RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 3.dp),
-                )
+                BadgeKategori(berita.category)
                 Text(
                     Waktu.relatif(berita.createdAt).baca(LocalContext.current),
                     fontSize = 12.sp,
@@ -125,6 +116,19 @@ fun KartuBerita(
             }
         }
     }
+}
+
+// Badge kategori dengan label dari Tabel B.3
+@Composable
+fun BadgeKategori(kode: String, modifier: Modifier = Modifier, latar: Color = ChipAktif, warna: Color = DiAtasChipAktif) {
+    Text(
+        labelKategori(kode)?.let { stringResource(it) } ?: kode,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        color = warna,
+        maxLines = 1,
+        modifier = modifier.background(latar, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 3.dp),
+    )
 }
 
 // Gambar dari URL (Coil). Gambar pengganti terlihat bila URL kosong, sedang dimuat, atau gagal dimuat.

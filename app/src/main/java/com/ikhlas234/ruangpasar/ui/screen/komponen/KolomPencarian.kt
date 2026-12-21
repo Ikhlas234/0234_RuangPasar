@@ -67,10 +67,12 @@ private val UrutanBerita.label: Int
 fun KolomPencarian(
     nilai: String,
     ubah: (String) -> Unit,
-    urutan: UrutanBerita,
+    // null: tanpa tombol urutan dan mikrofon (kolom pencarian Jurnal pada mockup).
+    urutan: UrutanBerita?,
     pilihUrutan: (UrutanBerita) -> Unit,
     suaraTidakAda: () -> Unit,
     modifier: Modifier = Modifier,
+    @StringRes petunjukKosong: Int = R.string.cari_berita,
 ) {
     var bukaUrutan by rememberSaveable { mutableStateOf(false) }
     val fokus = LocalFocusManager.current
@@ -84,12 +86,12 @@ fun KolomPencarian(
         value = nilai,
         onValueChange = ubah,
         placeholder = {
-            Text(stringResource(R.string.cari_berita), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(petunjukKosong), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         leadingIcon = { Icon(painterResource(R.drawable.ic_cari), null, Modifier.size(20.dp)) },
         trailingIcon = {
             Row {
-                if (nilai.isEmpty()) {
+                if (nilai.isEmpty() && urutan != null) {
                     IconButton(onClick = {
                         val niat = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -101,12 +103,12 @@ fun KolomPencarian(
                             suaraTidakAda()
                         }
                     }) { Icon(painterResource(R.drawable.ic_mikrofon), stringResource(R.string.cari_suara), Modifier.size(20.dp)) }
-                } else {
+                } else if (nilai.isNotEmpty()) {
                     IconButton(onClick = { ubah("") }) {
                         Icon(painterResource(R.drawable.ic_tutup), stringResource(R.string.hapus_pencarian), Modifier.size(20.dp))
                     }
                 }
-                IconButton(onClick = {
+                if (urutan != null) IconButton(onClick = {
                     fokus.clearFocus()
                     bukaUrutan = true
                 }) {

@@ -10,6 +10,7 @@ data class ApiResponse<T>(
     val message: String,
     val data: T? = null,
     val errors: List<GalatField> = emptyList(),
+    val meta: MetaHalaman? = null,
 )
 
 @Serializable
