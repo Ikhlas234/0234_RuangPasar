@@ -12,7 +12,9 @@ val PabrikViewModel = viewModelFactory {
     initializer { AuthViewModel(aplikasi().authRepository) }
     initializer { HomeViewModel(aplikasi().newsRepository, aplikasi().authRepository) }
     initializer { ExploreViewModel(aplikasi().newsRepository) }
+    initializer { JournalViewModel(aplikasi().journalRepository) }
     initializer { NewsDetailViewModel(idDariRute(), aplikasi().newsRepository) }
+    initializer { JournalDetailViewModel(idDariRute(), aplikasi().journalRepository) }
 }
 
 // news_detail/{id} dan journal_detail/{id} (Tabel 4.1)
