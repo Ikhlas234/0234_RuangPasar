@@ -28,9 +28,9 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 | No | Fitur (SRS) | Status |
 |---|---|---|
 | 3.1 | Autentikasi JWT, Google Sign-In & Otorisasi Peran | Selesai: Splash, Login, Daftar Akun, Pilih Minat, Masuk dengan Google, token terenkripsi, masuk otomatis, pembaruan token, sesi berakhir, dan Logout |
-| 3.2 | Manajemen Berita Pasar (Beranda & Jelajahi) | Sebagian: Beranda, Jelajahi, Detail Berita, dan hapus berita oleh ADMIN selesai; Form Berita (tulis dan edit) belum |
-| 3.3 | Manajemen Jurnal Analisis & Intel Pasar | Sebagian: tab Jurnal, Detail Jurnal, dan hapus jurnal oleh ADMIN selesai; Form Jurnal (tulis dan edit) belum |
-| 3.4 | Koleksi Bookmark & Catatan Belajar | Belum dikerjakan |
+| 3.2 | Manajemen Berita Pasar (Beranda & Jelajahi) | Selesai: Beranda, Jelajahi, Detail Berita, serta tulis, edit, dan hapus berita oleh ADMIN; tombol Tanya AI menyusul di fitur 3.5 |
+| 3.3 | Manajemen Jurnal Analisis & Intel Pasar | Selesai: tab Jurnal, Detail Jurnal, serta tulis, edit, dan hapus jurnal oleh ADMIN; tombol Tanya AI dan Ringkas dengan AI menyusul di fitur 3.5 |
+| 3.4 | Koleksi Bookmark & Catatan Belajar | Sebagian: bookmark dengan catatan, Koleksi Tersimpan, pencarian, edit catatan, dan hapus selesai; ekspor belum |
 | 3.5 | Asisten Alya AI & Riwayat Analisis | Belum dikerjakan |
 | 3.6 | Ringkasan File Lokal (.pdf / .txt) | Belum dikerjakan |
 | 3.7 | Profil Pengguna, Keamanan & Preferensi | Belum dikerjakan |
@@ -61,3 +61,5 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 |---|---|
 | Tambah layar Jelajahi (kartu unggulan, paging 20 item) dan Detail Berita, dengan hapus berita khusus ADMIN | [aa3940e](https://github.com/Ikhlas234/0234_RuangPasar/commit/aa3940e) |
 | Tambah layar Jurnal (label edisi, jurnal unggulan, Koleksi Jurnal Terkurasi) dan Detail Jurnal | [0442198](https://github.com/Ikhlas234/0234_RuangPasar/commit/0442198) |
+| Tambah bookmark dengan catatan belajar dan layar Koleksi Tersimpan | [85397d4](https://github.com/Ikhlas234/0234_RuangPasar/commit/85397d4) |
+| Tambah Form Berita dan Form Jurnal (tulis dan edit) untuk ADMIN | [db3c1d0](https://github.com/Ikhlas234/0234_RuangPasar/commit/db3c1d0) |
