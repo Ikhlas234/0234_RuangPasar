@@ -22,12 +22,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ikhlas234.ruangpasar.R
+import com.ikhlas234.ruangpasar.data.repository.JenisKonten
+import com.ikhlas234.ruangpasar.data.repository.KunciKonten
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BadgeKategori
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BarisMeta
 import com.ikhlas234.ruangpasar.ui.screen.komponen.GambarBerita
 import com.ikhlas234.ruangpasar.ui.screen.komponen.IsiArtikel
 import com.ikhlas234.ruangpasar.ui.screen.komponen.JudulArtikel
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KerangkaDetail
+import com.ikhlas234.ruangpasar.ui.screen.komponen.sudahDisimpan
 import com.ikhlas234.ruangpasar.ui.theme.LatarBadge
 import com.ikhlas234.ruangpasar.ui.theme.TeksAbuTerang
 import com.ikhlas234.ruangpasar.ui.viewmodel.JournalDetailViewModel
@@ -36,20 +39,22 @@ import com.ikhlas234.ruangpasar.util.Waktu
 
 // Rute journal_detail/{id} (REQ-31, REQ-33, REQ-34)
 @Composable
-fun JournalDetailScreen(vm: JournalDetailViewModel, admin: Boolean, kembali: () -> Unit, menyusul: () -> Unit) {
+fun JournalDetailScreen(vm: JournalDetailViewModel, admin: Boolean, kembali: () -> Unit, tekanBookmark: (KunciKonten) -> Unit, edit: (Long) -> Unit, menyusul: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val j = state.isi
+    val konten = KunciKonten(JenisKonten.JURNAL, j?.idJournal ?: 0)
+    val tersimpan = sudahDisimpan(konten)
     KerangkaDetail(
         memuat = state.memuat && j == null,
         tidakAda = state.tidakAda,
         teksTidakAda = stringResource(R.string.jurnal_tidak_ada),
-        tersimpan = j?.isBookmarked == true,
+        tersimpan = tersimpan,
         admin = admin,
         menghapus = state.menghapus,
         judulHapus = stringResource(R.string.hapus_jurnal_tanya),
         kembali = kembali,
-        tekanBookmark = menyusul,
-        edit = menyusul,
+        tekanBookmark = { tekanBookmark(konten) },
+        edit = { edit(konten.id) },
         hapus = vm::hapus,
     ) {
         if (j == null) return@KerangkaDetail
@@ -65,8 +70,8 @@ fun JournalDetailScreen(vm: JournalDetailViewModel, admin: Boolean, kembali: () 
         )
         IsiArtikel(j.content.orEmpty())
         Spacer(Modifier.height(16.dp))
-        OutlinedButton(onClick = menyusul, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = CircleShape) {
-            Icon(painterResource(if (j.isBookmarked) R.drawable.ic_bookmark_isi else R.drawable.ic_bookmark), null, Modifier.size(18.dp))
+        OutlinedButton(onClick = { tekanBookmark(konten) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = CircleShape) {
+            Icon(painterResource(if (tersimpan) R.drawable.ic_bookmark_isi else R.drawable.ic_bookmark), null, Modifier.size(18.dp))
             Text(stringResource(R.string.bookmark), modifier = Modifier.padding(start = 8.dp))
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

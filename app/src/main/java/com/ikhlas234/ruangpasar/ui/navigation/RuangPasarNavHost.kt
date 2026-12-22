@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -21,6 +20,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -30,8 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -41,10 +39,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.ikhlas234.ruangpasar.R
+import com.ikhlas234.ruangpasar.data.repository.JenisKonten
+import com.ikhlas234.ruangpasar.data.repository.KunciKonten
+import com.ikhlas234.ruangpasar.ui.screen.collection.CollectionScreen
 import com.ikhlas234.ruangpasar.ui.screen.explore.ExploreScreen
 import com.ikhlas234.ruangpasar.ui.screen.home.HomeScreen
 import com.ikhlas234.ruangpasar.ui.screen.journal.JournalDetailScreen
 import com.ikhlas234.ruangpasar.ui.screen.journal.JournalScreen
+import com.ikhlas234.ruangpasar.ui.screen.komponen.LembarBookmark
+import com.ikhlas234.ruangpasar.ui.screen.komponen.LocalStatusBookmark
 import com.ikhlas234.ruangpasar.ui.screen.komponen.aksiMasukGoogle
 import com.ikhlas234.ruangpasar.ui.screen.login.LoginScreen
 import com.ikhlas234.ruangpasar.ui.screen.news.NewsDetailScreen
@@ -57,8 +60,9 @@ import com.ikhlas234.ruangpasar.ui.theme.DiAtasChipAktif
 import com.ikhlas234.ruangpasar.ui.theme.DiAtasLime
 import com.ikhlas234.ruangpasar.ui.theme.HijauLime
 import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
-import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.ui.viewmodel.AuthViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.BookmarkViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.CollectionViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.ExploreViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.HomeViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.JournalDetailViewModel
@@ -82,6 +86,7 @@ object Rute {
     const val PROFILE = "profile"
     const val NEWS_DETAIL = "news_detail/{id}"
     const val JOURNAL_DETAIL = "journal_detail/{id}"
+
 
     fun detailBerita(id: Long) = "news_detail/$id"
     fun detailJurnal(id: Long) = "journal_detail/$id"
@@ -119,6 +124,12 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
     val admin = pengguna?.role == "ADMIN"
     val bukaBerita: (Long) -> Unit = { nav.navigate(Rute.detailBerita(it)) { launchSingleTop = true } }
     val bukaJurnal: (Long) -> Unit = { nav.navigate(Rute.detailJurnal(it)) { launchSingleTop = true } }
+    val bookmark: BookmarkViewModel = viewModel(factory = PabrikViewModel)
+    val statusBookmark by bookmark.status.collectAsStateWithLifecycle()
+    val bookmarkState by bookmark.state.collectAsStateWithLifecycle()
+    // Selama BottomSheet terbuka, pesannya ditampilkan di dalam BottomSheet.
+    TampilkanPesan(bookmarkState.pesan.takeIf { bookmarkState.akanDisimpan == null }, snackbar, bookmark::pesanSudahTampil) {}
+    val bukaKonten: (KunciKonten) -> Unit = { if (it.jenis == JenisKonten.BERITA) bukaBerita(it.id) else bukaJurnal(it.id) }
     val suaraTidakAda = { tampilkan(R.string.cari_suara_tidak_ada) }
     val bukaTab: (Tab) -> Unit = { tab ->
         nav.navigate(tab.rute) {
@@ -129,6 +140,7 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
     }
     // Pindah akun: isi tab milik pengguna sebelumnya tidak boleh dipulihkan.
     fun bukaBersih(rute: String) {
+        bookmark.pindahAkun()
         nav.navigate(rute) { popUpTo(nav.graph.id) { inclusive = true } }
         Tab.entries.forEach { nav.clearBackStack(it.rute) }
     }
@@ -174,6 +186,8 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
             }
         },
     ) { tepi ->
+        CompositionLocalProvider(LocalStatusBookmark provides statusBookmark) {
+        LembarBookmark(bookmark)
         NavHost(nav, Rute.SPLASH, Modifier.padding(tepi).consumeWindowInsets(tepi).imePadding()) {
             composable(Rute.SPLASH) {
                 SplashScreen(state.memeriksaSesi, state.sedangProses, { pindah(Rute.LOGIN) }, { pindah(Rute.REGISTER) }, masukGoogle)
@@ -206,6 +220,7 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                     bukaJelajahi = { bukaTab(Tab.JELAJAHI) },
                     bukaBerita = bukaBerita,
                     suaraTidakAda = suaraTidakAda,
+                    tekanBookmark = bookmark::ketuk,
                     menyusul = menyusul,
                 )
             }
@@ -213,34 +228,40 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                 val jelajahi = viewModel<ExploreViewModel>(factory = PabrikViewModel)
                 val daftar by jelajahi.daftar.collectAsStateWithLifecycle()
                 TampilkanPesan(daftar.pesan, snackbar, jelajahi::pesanSudahTampil, jelajahi::cobaLagi)
-                ExploreScreen(jelajahi, admin, bukaBerita, suaraTidakAda, menyusul)
+                ExploreScreen(jelajahi, admin, bukaBerita, suaraTidakAda, bookmark::ketuk, menyusul, menyusul)
             }
             composable(Rute.JOURNAL) {
                 val jurnal = viewModel<JournalViewModel>(factory = PabrikViewModel)
                 val daftar by jurnal.daftar.collectAsStateWithLifecycle()
                 TampilkanPesan(daftar.pesan, snackbar, jurnal::pesanSudahTampil, jurnal::cobaLagi)
-                JournalScreen(jurnal, admin, bukaJurnal, menyusul)
+                JournalScreen(jurnal, admin, bukaJurnal, bookmark::ketuk, menyusul, menyusul)
             }
-            composable(Rute.COLLECTION) { TabMenyusul(Tab.KOLEKSI.label) }
+            composable(Rute.COLLECTION) {
+                val koleksi = viewModel<CollectionViewModel>(factory = PabrikViewModel)
+                val daftar by koleksi.daftar.collectAsStateWithLifecycle()
+                TampilkanPesan(daftar.pesan, snackbar, koleksi::pesanSudahTampil, koleksi::cobaLagi)
+                CollectionScreen(koleksi, bookmark::ketuk, bukaKonten, menyusul)
+            }
             composable(Rute.NEWS_DETAIL) {
                 val detail = viewModel<NewsDetailViewModel>(factory = PabrikViewModel)
                 val s by detail.state.collectAsStateWithLifecycle()
                 TampilkanPesan(s.pesan, snackbar, detail::pesanSudahTampil, detail::cobaLagi)
                 SetelahDihapus(s.selesaiDihapus, snackbar) { nav.popBackStack() }
-                NewsDetailScreen(detail, admin, { nav.popBackStack() }, { tampilkan(R.string.sumber_tidak_bisa_dibuka) }, menyusul)
+                NewsDetailScreen(detail, admin, { nav.popBackStack() }, { tampilkan(R.string.sumber_tidak_bisa_dibuka) }, bookmark::ketuk, { menyusul() }, menyusul)
             }
             composable(Rute.JOURNAL_DETAIL) {
                 val detail = viewModel<JournalDetailViewModel>(factory = PabrikViewModel)
                 val s by detail.state.collectAsStateWithLifecycle()
                 TampilkanPesan(s.pesan, snackbar, detail::pesanSudahTampil, detail::cobaLagi)
                 SetelahDihapus(s.selesaiDihapus, snackbar) { nav.popBackStack() }
-                JournalDetailScreen(detail, admin, { nav.popBackStack() }, menyusul)
+                JournalDetailScreen(detail, admin, { nav.popBackStack() }, bookmark::ketuk, { menyusul() }, menyusul)
             }
             composable(Rute.PROFILE) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                     ProfileScreen(pengguna, state.sedangProses, vm::keluar)
                 }
             }
+        }
         }
     }
 }
@@ -286,14 +307,5 @@ private fun BilahTab(aktif: Tab, buka: (Tab) -> Unit) {
                 ),
             )
         }
-    }
-}
-
-// Tab yang layarnya dibuat pada tahap berikutnya.
-@Composable
-private fun TabMenyusul(@StringRes judul: Int) {
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text(stringResource(judul), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
-        Text(stringResource(R.string.menyusul), color = TeksRedup, modifier = Modifier.padding(top = 8.dp))
     }
 }

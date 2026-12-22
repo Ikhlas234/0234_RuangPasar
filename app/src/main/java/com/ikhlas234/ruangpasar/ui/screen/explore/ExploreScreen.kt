@@ -29,10 +29,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.remote.BeritaDto
+import com.ikhlas234.ruangpasar.data.repository.JenisKonten
+import com.ikhlas234.ruangpasar.data.repository.KunciKonten
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BadgeKategori
 import com.ikhlas234.ruangpasar.ui.screen.komponen.ChipSaringan
 import com.ikhlas234.ruangpasar.ui.screen.komponen.DaftarBertahap
 import com.ikhlas234.ruangpasar.ui.screen.komponen.GambarBerita
+import com.ikhlas234.ruangpasar.ui.screen.komponen.IkonBookmark
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KartuBerita
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KolomPencarian
 import com.ikhlas234.ruangpasar.ui.screen.komponen.TombolUtama
@@ -50,6 +53,8 @@ fun ExploreScreen(
     admin: Boolean,
     bukaBerita: (Long) -> Unit,
     suaraTidakAda: () -> Unit,
+    tekanBookmark: (KunciKonten) -> Unit,
+    tulis: () -> Unit,
     menyusul: () -> Unit,
 ) {
     val state by vm.daftar.collectAsStateWithLifecycle()
@@ -75,8 +80,8 @@ fun ExploreScreen(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
-                    // REQ-21: hanya untuk ADMIN. Form Berita dibuat pada tahap berikutnya.
-                    if (admin) IconButton(onClick = menyusul) {
+                    // REQ-21: hanya untuk ADMIN.
+                    if (admin) IconButton(onClick = tulis) {
                         Icon(painterResource(R.drawable.ic_pena), stringResource(R.string.tulis_berita))
                     }
                 }
@@ -90,7 +95,7 @@ fun ExploreScreen(
                     }
                 }
             }
-            state.unggulan?.let { b -> item(key = "unggulan") { KartuUnggulan(b) { bukaBerita(b.idNews) } } }
+            state.unggulan?.let { b -> item(key = "unggulan") { KartuUnggulan(b, tekanBookmark) { bukaBerita(b.idNews) } } }
             if (!state.memuat && state.isi.isNotEmpty()) item(key = "kilas") {
                 Text(
                     stringResource(R.string.kilas_berita),
@@ -106,7 +111,7 @@ fun ExploreScreen(
             berita,
             stringResource(R.string.tanya_ai),
             tekanTombol = menyusul,
-            tekanBookmark = menyusul,
+            tekanBookmark = tekanBookmark,
             modifier = Modifier.clickable { bukaBerita(berita.idNews) },
         )
     }
@@ -114,7 +119,7 @@ fun ExploreScreen(
 
 // REQ-18: kartu unggulan dengan gambar, estimasi waktu baca, dan tombol 'Baca Panduan Lengkap'.
 @Composable
-private fun KartuUnggulan(berita: BeritaDto, buka: () -> Unit) {
+private fun KartuUnggulan(berita: BeritaDto, tekanBookmark: (KunciKonten) -> Unit, buka: () -> Unit) {
     Column(Modifier.fillMaxWidth().background(PermukaanKartu, RoundedCornerShape(12.dp)).clickable(onClick = buka)) {
         GambarBerita(berita.imageUrl, Modifier.fillMaxWidth().height(150.dp), RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
         Column(Modifier.padding(12.dp)) {
@@ -128,6 +133,7 @@ private fun KartuUnggulan(berita: BeritaDto, buka: () -> Unit) {
                 )
                 Icon(painterResource(R.drawable.ic_jam), null, Modifier.size(14.dp), tint = TeksRedup)
                 Text(stringResource(R.string.menit_baca, berita.readMinutes), fontSize = 12.sp, color = TeksRedup)
+                IkonBookmark(KunciKonten(JenisKonten.BERITA, berita.idNews), tekanBookmark)
             }
             Text(
                 berita.title,
@@ -135,7 +141,7 @@ private fun KartuUnggulan(berita: BeritaDto, buka: () -> Unit) {
                 lineHeight = 22.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(vertical = 10.dp),
+                modifier = Modifier.padding(bottom = 10.dp),
             )
             TombolUtama(stringResource(R.string.baca_panduan), buka)
         }

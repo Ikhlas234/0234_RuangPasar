@@ -48,6 +48,7 @@ abstract class DaftarKontenViewModel<T>(dihapus: Flow<Long>) : ViewModel() {
         viewModelScope.launch {
             dihapus.collect { id ->
                 _daftar.update { s ->
+                    if ((s.isi + listOfNotNull(s.unggulan)).none { idDari(it) == id }) return@update s
                     s.copy(
                         unggulan = s.unggulan?.takeIf { idDari(it) != id },
                         isi = s.isi.filterNot { idDari(it) == id },

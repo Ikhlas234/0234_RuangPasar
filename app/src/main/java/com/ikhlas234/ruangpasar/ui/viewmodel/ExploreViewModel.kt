@@ -1,5 +1,6 @@
 package com.ikhlas234.ruangpasar.ui.viewmodel
 
+import androidx.lifecycle.viewModelScope
 import com.ikhlas234.ruangpasar.data.remote.BeritaDto
 import com.ikhlas234.ruangpasar.data.repository.NewsRepository
 import com.ikhlas234.ruangpasar.data.repository.UrutanBerita
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class SaringanJelajahi(
     val q: String = "",
@@ -23,6 +25,7 @@ class ExploreViewModel(private val news: NewsRepository) : DaftarKontenViewModel
 
     init {
         muatUlang()
+        viewModelScope.launch { news.disimpan.collect { segarkan() } }
     }
 
     fun cari(q: String) {

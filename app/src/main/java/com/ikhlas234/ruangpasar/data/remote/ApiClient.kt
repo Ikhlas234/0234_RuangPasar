@@ -61,6 +61,12 @@ interface NewsApi {
     @GET("news/{id}")
     suspend fun detail(@Path("id") id: Long): Response<ApiResponse<BeritaDto>>
 
+    @POST("news")
+    suspend fun buat(@Body body: BeritaForm): Response<ApiResponse<BeritaDto>>
+
+    @PUT("news/{id}")
+    suspend fun ubah(@Path("id") id: Long, @Body body: BeritaForm): Response<ApiResponse<BeritaDto>>
+
     @DELETE("news/{id}")
     suspend fun hapus(@Path("id") id: Long): Response<ApiResponse<JsonElement>>
 }
@@ -78,7 +84,31 @@ interface JournalApi {
     @GET("journals/{id}")
     suspend fun detail(@Path("id") id: Long): Response<ApiResponse<JurnalDto>>
 
+    @POST("journals")
+    suspend fun buat(@Body body: JurnalForm): Response<ApiResponse<JurnalDto>>
+
+    @PUT("journals/{id}")
+    suspend fun ubah(@Path("id") id: Long, @Body body: JurnalForm): Response<ApiResponse<JurnalDto>>
+
     @DELETE("journals/{id}")
+    suspend fun hapus(@Path("id") id: Long): Response<ApiResponse<JsonElement>>
+}
+
+// Endpoint koleksi (Tabel 4.2)
+interface BookmarkApi {
+    @GET("bookmarks")
+    suspend fun daftar(@Query("q") q: String?, @Query("type") type: String?, @Query("page") page: Int): Response<ApiResponse<List<KoleksiDto>>>
+
+    @GET("bookmarks/{id}")
+    suspend fun detail(@Path("id") id: Long): Response<ApiResponse<KoleksiDto>>
+
+    @POST("bookmarks")
+    suspend fun simpan(@Body body: SimpanBookmarkRequest): Response<ApiResponse<KoleksiDto>>
+
+    @PUT("bookmarks/{id}")
+    suspend fun ubahCatatan(@Path("id") id: Long, @Body body: CatatanRequest): Response<ApiResponse<KoleksiDto>>
+
+    @DELETE("bookmarks/{id}")
     suspend fun hapus(@Path("id") id: Long): Response<ApiResponse<JsonElement>>
 }
 
@@ -119,6 +149,7 @@ class ApiClient(simpanan: SimpananToken) {
     val auth: AuthApi = utama.create(AuthApi::class.java)
     val news: NewsApi = utama.create(NewsApi::class.java)
     val journals: JournalApi = utama.create(JournalApi::class.java)
+    val bookmarks: BookmarkApi = utama.create(BookmarkApi::class.java)
 
     private fun retrofit(klien: OkHttpClient) = Retrofit.Builder()
         .baseUrl(BuildConfig.BASE_URL)

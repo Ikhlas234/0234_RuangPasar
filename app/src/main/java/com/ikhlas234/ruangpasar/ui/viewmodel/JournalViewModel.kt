@@ -1,5 +1,6 @@
 package com.ikhlas234.ruangpasar.ui.viewmodel
 
+import androidx.lifecycle.viewModelScope
 import com.ikhlas234.ruangpasar.data.remote.JurnalDto
 import com.ikhlas234.ruangpasar.data.repository.Hasil
 import com.ikhlas234.ruangpasar.data.repository.JournalRepository
@@ -9,7 +10,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import androidx.lifecycle.viewModelScope
 
 data class SaringanJurnal(val q: String = "", val kategori: KategoriJurnal? = null)
 
@@ -25,6 +25,7 @@ class JournalViewModel(private val journals: JournalRepository) : DaftarKontenVi
 
     init {
         muatUlang()
+        viewModelScope.launch { journals.disimpan.collect { segarkan() } }
         // Bila jurnal terbaru dihapus, label edisi diambil ulang dari daftar terbaru.
         viewModelScope.launch {
             journals.dihapus.collect { id ->

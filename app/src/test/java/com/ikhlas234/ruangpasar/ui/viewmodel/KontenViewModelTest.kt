@@ -2,6 +2,7 @@ package com.ikhlas234.ruangpasar.ui.viewmodel
 
 import com.ikhlas234.ruangpasar.data.remote.Halaman
 import com.ikhlas234.ruangpasar.data.remote.JurnalDto
+import com.ikhlas234.ruangpasar.data.remote.JurnalForm
 import com.ikhlas234.ruangpasar.data.repository.Hasil
 import com.ikhlas234.ruangpasar.data.repository.JournalRepository
 import com.ikhlas234.ruangpasar.util.KategoriJurnal
@@ -36,6 +37,8 @@ class KontenViewModelTest {
         var semua = awal
         val dihapusAlir = MutableSharedFlow<Long>(extraBufferCapacity = 8)
         override val dihapus = dihapusAlir
+        override val disimpan = MutableSharedFlow<JurnalDto>(extraBufferCapacity = 8)
+        override suspend fun simpan(id: Long?, form: JurnalForm): Hasil<JurnalDto> = Hasil.TidakTerhubung
         val permintaan = mutableListOf<String>()
         var jaringanMati = false
         override suspend fun halaman(q: String, kategori: String?, halaman: Int, batas: Int): Hasil<Halaman<JurnalDto>> {

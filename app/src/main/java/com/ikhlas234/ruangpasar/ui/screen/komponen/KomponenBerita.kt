@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,15 +43,16 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.remote.BeritaDto
+import com.ikhlas234.ruangpasar.data.repository.JenisKonten
+import com.ikhlas234.ruangpasar.data.repository.KunciKonten
 import com.ikhlas234.ruangpasar.ui.theme.ChipAktif
 import com.ikhlas234.ruangpasar.ui.theme.DiAtasChipAktif
-import com.ikhlas234.ruangpasar.ui.theme.HijauLime
 import com.ikhlas234.ruangpasar.ui.theme.JalurProgres
 import com.ikhlas234.ruangpasar.ui.theme.LatarSambutan
 import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
-import com.ikhlas234.ruangpasar.util.labelKategori
 import com.ikhlas234.ruangpasar.util.Waktu
+import com.ikhlas234.ruangpasar.util.labelKategori
 
 private val BentukKartu = RoundedCornerShape(12.dp)
 
@@ -62,7 +62,7 @@ fun KartuBerita(
     berita: BeritaDto,
     teksTombol: String,
     tekanTombol: () -> Unit,
-    tekanBookmark: () -> Unit,
+    tekanBookmark: (KunciKonten) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -81,14 +81,7 @@ fun KartuBerita(
                     maxLines = 1,
                     modifier = Modifier.weight(1f).padding(start = 8.dp),
                 )
-                IconButton(onClick = tekanBookmark) {
-                    Icon(
-                        painterResource(if (berita.isBookmarked) R.drawable.ic_bookmark_isi else R.drawable.ic_bookmark),
-                        stringResource(if (berita.isBookmarked) R.string.sudah_disimpan else R.string.belum_disimpan),
-                        Modifier.size(20.dp),
-                        tint = if (berita.isBookmarked) HijauLime else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                IkonBookmark(KunciKonten(JenisKonten.BERITA, berita.idNews), tekanBookmark)
             }
             Text(
                 berita.title,

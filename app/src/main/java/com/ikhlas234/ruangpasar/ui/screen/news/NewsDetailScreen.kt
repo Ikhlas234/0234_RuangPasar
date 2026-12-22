@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ikhlas234.ruangpasar.R
+import com.ikhlas234.ruangpasar.data.repository.JenisKonten
+import com.ikhlas234.ruangpasar.data.repository.KunciKonten
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BadgeKategori
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BarisMeta
 import com.ikhlas234.ruangpasar.ui.screen.komponen.GambarBerita
@@ -32,27 +34,30 @@ import com.ikhlas234.ruangpasar.ui.screen.komponen.JudulArtikel
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KerangkaDetail
 import com.ikhlas234.ruangpasar.ui.screen.komponen.bukaTautan
 import com.ikhlas234.ruangpasar.ui.screen.komponen.konteks
+import com.ikhlas234.ruangpasar.ui.screen.komponen.sudahDisimpan
 import com.ikhlas234.ruangpasar.ui.theme.TeksAbuTerang
 import com.ikhlas234.ruangpasar.ui.viewmodel.NewsDetailViewModel
 import com.ikhlas234.ruangpasar.util.Waktu
 
 // Layar 7 mockup USER dan A3 ADMIN, rute news_detail/{id} (REQ-20, REQ-21, REQ-24)
 @Composable
-fun NewsDetailScreen(vm: NewsDetailViewModel, admin: Boolean, kembali: () -> Unit, sumberGagal: () -> Unit, menyusul: () -> Unit) {
+fun NewsDetailScreen(vm: NewsDetailViewModel, admin: Boolean, kembali: () -> Unit, sumberGagal: () -> Unit, tekanBookmark: (KunciKonten) -> Unit, edit: (Long) -> Unit, menyusul: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val b = state.isi
+    val konten = KunciKonten(JenisKonten.BERITA, b?.idNews ?: 0)
+    val tersimpan = sudahDisimpan(konten)
     val context = konteks()
     KerangkaDetail(
         memuat = state.memuat && b == null,
         tidakAda = state.tidakAda,
         teksTidakAda = stringResource(R.string.berita_tidak_ada),
-        tersimpan = b?.isBookmarked == true,
+        tersimpan = tersimpan,
         admin = admin,
         menghapus = state.menghapus,
         judulHapus = stringResource(R.string.hapus_berita_tanya),
         kembali = kembali,
-        tekanBookmark = menyusul,
-        edit = menyusul,
+        tekanBookmark = { tekanBookmark(konten) },
+        edit = { edit(konten.id) },
         hapus = vm::hapus,
     ) {
         if (b == null) return@KerangkaDetail
@@ -74,8 +79,8 @@ fun NewsDetailScreen(vm: NewsDetailViewModel, admin: Boolean, kembali: () -> Uni
             }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = menyusul, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {
-                Icon(painterResource(if (b.isBookmarked) R.drawable.ic_bookmark_isi else R.drawable.ic_bookmark), null, Modifier.size(18.dp))
+            OutlinedButton(onClick = { tekanBookmark(konten) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {
+                Icon(painterResource(if (tersimpan) R.drawable.ic_bookmark_isi else R.drawable.ic_bookmark), null, Modifier.size(18.dp))
                 Text(stringResource(R.string.bookmark), modifier = Modifier.padding(start = 8.dp))
             }
             Button(onClick = menyusul, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {

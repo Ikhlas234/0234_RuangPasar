@@ -9,9 +9,11 @@ import com.ikhlas234.ruangpasar.data.repository.Hasil
 import com.ikhlas234.ruangpasar.data.repository.JournalRepository
 import com.ikhlas234.ruangpasar.data.repository.NewsRepository
 import com.ikhlas234.ruangpasar.util.Teks
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -29,6 +31,8 @@ data class DetailUiState<T>(
 abstract class DetailKontenViewModel<T>(
     private val ambil: suspend () -> Hasil<T>,
     private val hapusDiServer: suspend () -> Hasil<String>,
+    // Konten ini setelah diedit ADMIN, supaya detail langsung menampilkan isi baru.
+    diedit: Flow<T>,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DetailUiState<T>())
@@ -36,6 +40,7 @@ abstract class DetailKontenViewModel<T>(
 
     init {
         muat()
+        viewModelScope.launch { diedit.collect { baru -> _state.update { it.copy(isi = baru) } } }
     }
 
     fun muat() {
@@ -76,7 +81,7 @@ abstract class DetailKontenViewModel<T>(
 }
 
 class NewsDetailViewModel(id: Long, news: NewsRepository) :
-    DetailKontenViewModel<BeritaDto>({ news.detail(id) }, { news.hapus(id) })
+    DetailKontenViewModel<BeritaDto>({ news.detail(id) }, { news.hapus(id) }, news.disimpan.filter { it.idNews == id })
 
 class JournalDetailViewModel(id: Long, journals: JournalRepository) :
-    DetailKontenViewModel<JurnalDto>({ journals.detail(id) }, { journals.hapus(id) })
+    DetailKontenViewModel<JurnalDto>({ journals.detail(id) }, { journals.hapus(id) }, journals.disimpan.filter { it.idJournal == id })

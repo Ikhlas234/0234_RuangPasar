@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.local.PenggunaSesi
+import com.ikhlas234.ruangpasar.data.repository.KunciKonten
 import com.ikhlas234.ruangpasar.ui.screen.komponen.ChipSaringan
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KartuBerita
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KartuShimmer
@@ -68,6 +69,7 @@ fun HomeScreen(
     bukaJelajahi: () -> Unit,
     bukaBerita: (Long) -> Unit,
     suaraTidakAda: () -> Unit,
+    tekanBookmark: (KunciKonten) -> Unit,
     menyusul: () -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -108,7 +110,7 @@ fun HomeScreen(
             when {
                 state.memuat -> items(3, key = { "shimmer$it" }) { KartuShimmer() }
                 state.berita.isNotEmpty() -> items(state.berita, key = { it.idNews }) { berita ->
-                    KartuBerita(berita, stringResource(R.string.baca_analisis), tekanTombol = { bukaBerita(berita.idNews) }, tekanBookmark = menyusul,
+                    KartuBerita(berita, stringResource(R.string.baca_analisis), tekanTombol = { bukaBerita(berita.idNews) }, tekanBookmark = tekanBookmark,
                         modifier = Modifier.clickable { bukaBerita(berita.idNews) })
                 }
                 state.gagalMemuat -> item(key = "gagal") {

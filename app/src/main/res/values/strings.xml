@@ -153,6 +153,60 @@
     <string name="kategori_pasar_modal">Pasar Modal</string>
     <string name="kategori_tech_global">Tech Global</string>
 
+    <!-- Form Berita dan Form Jurnal (REQ-22, REQ-24, REQ-32, REQ-33) -->
+    <string name="edit_berita">Edit Berita</string>
+    <string name="edit_jurnal">Edit Jurnal</string>
+    <string name="judul">Judul</string>
+    <string name="kategori">Kategori</string>
+    <string name="tag_opsional">Tag (opsional)</string>
+    <string name="edisi_label">Edisi</string>
+    <string name="ringkasan">Ringkasan</string>
+    <string name="isi_berita">Isi berita</string>
+    <string name="isi_jurnal">Isi jurnal</string>
+    <string name="url_gambar">URL gambar (opsional)</string>
+    <string name="url_sumber">URL sumber (opsional)</string>
+    <string name="url_sampul">URL sampul (opsional)</string>
+    <string name="petunjuk_judul">10–200 karakter</string>
+    <string name="petunjuk_ringkasan">20–300 karakter</string>
+    <string name="petunjuk_isi_berita">Minimal 100 karakter</string>
+    <string name="petunjuk_isi_jurnal">Minimal 200 karakter</string>
+    <string name="jadikan_berita_unggulan">Jadikan berita unggulan</string>
+    <string name="ket_berita_unggulan">Tampil sebagai kartu besar di Jelajahi</string>
+    <string name="jadikan_jurnal_unggulan">Jadikan jurnal unggulan</string>
+    <string name="ket_jurnal_unggulan">Tampil di bagian atas tab Jurnal</string>
+    <string name="publikasikan">Publikasikan</string>
+    <string name="simpan_perubahan">Simpan Perubahan</string>
+    <string name="form_periksa">Periksa kembali isian yang ditandai</string>
+    <string name="galat_judul">Judul harus 10–200 karakter</string>
+    <string name="galat_kategori">Pilih kategori</string>
+    <string name="galat_tag">Tag maksimal 50 karakter</string>
+    <string name="galat_ringkasan">Ringkasan harus 20–300 karakter</string>
+    <string name="galat_isi">Isi masih kurang dari %1$d karakter</string>
+    <string name="galat_url">Isi dengan URL http atau https, maksimal 500 karakter</string>
+
+    <!-- Koleksi (REQ-36, REQ-38, REQ-40 sampai REQ-42) -->
+    <string name="tab_tersimpan">Tersimpan</string>
+    <string name="tab_riwayat_ai">Riwayat AI</string>
+    <string name="tab_file_lokal">File Lokal</string>
+    <string name="berita">Berita</string>
+    <string name="cari_koleksi">Cari judul atau catatan</string>
+    <string name="disimpan_pada">Disimpan %1$s</string>
+    <string name="koleksi_kosong">Koleksimu masih kosong. Ketuk ikon bookmark pada berita atau jurnal untuk menyimpannya.</string>
+    <string name="koleksi_tidak_cocok">Tidak ada koleksi yang cocok</string>
+    <string name="koleksi_gagal">Koleksi belum bisa dimuat</string>
+    <string name="muat_ulang">Muat Ulang</string>
+    <string name="simpan">Simpan</string>
+    <string name="catatan_opsional">Catatan belajar (opsional)</string>
+    <string name="catatan_pribadi">Catatan pribadi</string>
+    <string name="catatan_kosong">Belum ada catatan</string>
+    <string name="galat_catatan">Catatan maksimal 2000 karakter</string>
+    <string name="bookmark_disimpan">Berhasil disimpan ke Koleksi</string>
+    <string name="hapus_koleksi_tanya">Hapus dari Koleksi?</string>
+    <string name="hapus_koleksi_isi">Catatan pribadimu untuk konten ini juga ikut terhapus.</string>
+    <string name="buka_konten">Buka Konten Asal</string>
+    <string name="edit_catatan">Edit Catatan</string>
+    <string name="ekspor">Ekspor</string>
+
     <!-- Waktu relatif (REQ-17) -->
     <string name="waktu_baru_saja">Baru saja</string>
     <string name="waktu_menit">%1$d mnt lalu</string>

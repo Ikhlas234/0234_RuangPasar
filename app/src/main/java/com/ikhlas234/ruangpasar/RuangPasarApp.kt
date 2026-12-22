@@ -5,16 +5,21 @@ import com.ikhlas234.ruangpasar.data.local.SesiStore
 import com.ikhlas234.ruangpasar.data.remote.ApiClient
 import com.ikhlas234.ruangpasar.data.repository.AuthRepository
 import com.ikhlas234.ruangpasar.data.repository.AuthRepositoryImpl
+import com.ikhlas234.ruangpasar.data.repository.BookmarkRepository
+import com.ikhlas234.ruangpasar.data.repository.BookmarkRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.JournalRepository
 import com.ikhlas234.ruangpasar.data.repository.JournalRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.NewsRepository
 import com.ikhlas234.ruangpasar.data.repository.NewsRepositoryImpl
+import com.ikhlas234.ruangpasar.data.repository.StatusBookmark
 
 // Menyediakan satu objek Repository untuk seluruh aplikasi.
 class RuangPasarApp : Application() {
     private val sesi by lazy { SesiStore(this) }
     private val api by lazy { ApiClient(sesi) }
+    private val statusBookmark = StatusBookmark()
+    val bookmarkRepository: BookmarkRepository by lazy { BookmarkRepositoryImpl(api.bookmarks, statusBookmark) }
     val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api.auth, sesi, api.pembaru) }
-    val journalRepository: JournalRepository by lazy { JournalRepositoryImpl(api.journals) }
-    val newsRepository: NewsRepository by lazy { NewsRepositoryImpl(api.news, sesi) }
+    val journalRepository: JournalRepository by lazy { JournalRepositoryImpl(api.journals, statusBookmark) }
+    val newsRepository: NewsRepository by lazy { NewsRepositoryImpl(api.news, sesi, statusBookmark) }
 }

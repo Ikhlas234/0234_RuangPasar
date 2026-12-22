@@ -14,10 +14,12 @@ val PabrikViewModel = viewModelFactory {
     initializer { ExploreViewModel(aplikasi().newsRepository) }
     initializer { JournalViewModel(aplikasi().journalRepository) }
     initializer { NewsDetailViewModel(idDariRute(), aplikasi().newsRepository) }
+    initializer { with(aplikasi()) { BookmarkViewModel(bookmarkRepository, newsRepository, journalRepository) } }
+    initializer { with(aplikasi()) { CollectionViewModel(bookmarkRepository, newsRepository, journalRepository) } }
     initializer { JournalDetailViewModel(idDariRute(), aplikasi().journalRepository) }
 }
 
-// news_detail/{id} dan journal_detail/{id} (Tabel 4.1)
+// news_detail/{id}, journal_detail/{id}, news_form?id=, dan journal_form?id= (Tabel 4.1)
 private fun CreationExtras.idDariRute(): Long = createSavedStateHandle().get<String>("id")?.toLongOrNull() ?: 0L
 
 private fun CreationExtras.aplikasi() = this[APPLICATION_KEY] as RuangPasarApp

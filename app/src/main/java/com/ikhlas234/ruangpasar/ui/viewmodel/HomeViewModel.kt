@@ -61,6 +61,7 @@ class HomeViewModel(private val news: NewsRepository, auth: AuthRepository) : Vi
 
     init {
         muat()
+        viewModelScope.launch { news.disimpan.collect { segarkan() } }
         viewModelScope.launch {
             news.dihapus.collect { id -> _state.update { s -> s.copy(berita = s.berita.filterNot { it.idNews == id }) } }
         }
