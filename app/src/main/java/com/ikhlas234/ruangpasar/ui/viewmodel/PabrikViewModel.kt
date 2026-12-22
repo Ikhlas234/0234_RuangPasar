@@ -14,6 +14,8 @@ val PabrikViewModel = viewModelFactory {
     initializer { ExploreViewModel(aplikasi().newsRepository) }
     initializer { JournalViewModel(aplikasi().journalRepository) }
     initializer { NewsDetailViewModel(idDariRute(), aplikasi().newsRepository) }
+    initializer { NewsFormViewModel(idDariRute().takeIf { it > 0 }, aplikasi().newsRepository) }
+    initializer { JournalFormViewModel(idDariRute().takeIf { it > 0 }, aplikasi().journalRepository) }
     initializer { with(aplikasi()) { BookmarkViewModel(bookmarkRepository, newsRepository, journalRepository) } }
     initializer { with(aplikasi()) { CollectionViewModel(bookmarkRepository, newsRepository, journalRepository) } }
     initializer { JournalDetailViewModel(idDariRute(), aplikasi().journalRepository) }
