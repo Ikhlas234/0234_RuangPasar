@@ -51,9 +51,11 @@ import com.ikhlas234.ruangpasar.ui.screen.home.HomeScreen
 import com.ikhlas234.ruangpasar.ui.screen.journal.JournalDetailScreen
 import com.ikhlas234.ruangpasar.ui.screen.journal.JournalFormScreen
 import com.ikhlas234.ruangpasar.ui.screen.journal.JournalScreen
+import com.ikhlas234.ruangpasar.ui.screen.komponen.DialogEkspor
 import com.ikhlas234.ruangpasar.ui.screen.komponen.LembarBookmark
 import com.ikhlas234.ruangpasar.ui.screen.komponen.LocalStatusBookmark
 import com.ikhlas234.ruangpasar.ui.screen.komponen.aksiMasukGoogle
+import com.ikhlas234.ruangpasar.ui.screen.komponen.dokumen
 import com.ikhlas234.ruangpasar.ui.screen.login.LoginScreen
 import com.ikhlas234.ruangpasar.ui.screen.news.NewsDetailScreen
 import com.ikhlas234.ruangpasar.ui.screen.news.NewsFormScreen
@@ -71,6 +73,7 @@ import com.ikhlas234.ruangpasar.ui.viewmodel.AuthViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.BookmarkViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.CollectionViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.ExploreViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.FileViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.HistoryViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.HomeViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.JournalDetailViewModel
@@ -154,6 +157,9 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
     TampilkanPesan(bookmarkState.pesan.takeIf { bookmarkState.akanDisimpan == null }, snackbar, bookmark::pesanSudahTampil) {}
     val bukaKonten: (KunciKonten) -> Unit = { if (it.jenis == JenisKonten.BERITA) bukaBerita(it.id) else bukaJurnal(it.id) }
     val tanyaAlya: (KunciKonten?, ModeAlya) -> Unit = { konten, mode -> nav.navigate(Rute.alya(konten, mode)) { launchSingleTop = true } }
+    val file: FileViewModel = viewModel(factory = PabrikViewModel)
+    val eksporState by file.ekspor.collectAsStateWithLifecycle()
+    TampilkanPesan(eksporState.pesan, snackbar, file::pesanSudahTampil) {}
     // 3.2.2: setelah menulis, detail konten baru dibuka; setelah mengedit, kembali ke detail yang sudah diperbarui.
     fun setelahDisimpan(edit: Boolean, pola: String, detail: String) {
         if (edit) nav.popBackStack() else nav.navigate(detail) { popUpTo(pola) { inclusive = true } }
@@ -216,6 +222,7 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
     ) { tepi ->
         CompositionLocalProvider(LocalStatusBookmark provides statusBookmark) {
         LembarBookmark(bookmark)
+        DialogEkspor(file)
         NavHost(nav, Rute.SPLASH, Modifier.padding(tepi).consumeWindowInsets(tepi).imePadding()) {
             composable(Rute.SPLASH) {
                 SplashScreen(state.memeriksaSesi, state.sedangProses, { pindah(Rute.LOGIN) }, { pindah(Rute.REGISTER) }, masukGoogle)
@@ -274,18 +281,18 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                 CollectionScreen(
                     koleksi, bookmark::ketuk, bukaKonten, riwayat,
                     bukaRiwayat = { nav.navigate(Rute.detailRiwayat(it)) { launchSingleTop = true } },
-                    ekspor = { menyusul() },
+                    ekspor = { file.mintaEkspor(it.dokumen(context)) },
                 )
             }
             composable(Rute.AI_ASSISTANT, listOf("newsId", "journalId", "mode").map { navArgument(it) { nullable = true } }) {
-                AiAssistantScreen(viewModel(factory = PabrikViewModel), { nav.popBackStack() }, { menyusul() })
+                AiAssistantScreen(viewModel(factory = PabrikViewModel), { nav.popBackStack() }, { file.mintaEkspor(it.dokumen(context)) })
             }
             composable(Rute.AI_DETAIL) {
                 val detail = viewModel<AiDetailViewModel>(factory = PabrikViewModel)
                 val s by detail.state.collectAsStateWithLifecycle()
                 TampilkanPesan(s.pesan, snackbar, detail::pesanSudahTampil, detail::muat)
                 SetelahDihapus(s.selesaiDihapus, snackbar) { nav.popBackStack() }
-                AiDetailScreen(detail, { nav.popBackStack() }, bukaKonten, { menyusul() })
+                AiDetailScreen(detail, { nav.popBackStack() }, bukaKonten, { file.mintaEkspor(it.dokumen(context)) })
             }
             composable(Rute.NEWS_FORM, listOf(navArgument("id") { nullable = true })) {
                 val form = viewModel<NewsFormViewModel>(factory = PabrikViewModel)

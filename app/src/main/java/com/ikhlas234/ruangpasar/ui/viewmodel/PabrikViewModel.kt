@@ -31,6 +31,7 @@ val PabrikViewModel = viewModelFactory {
     }
     initializer { HistoryViewModel(aplikasi().aiRepository) }
     initializer { AiDetailViewModel(idDariRute(), aplikasi().aiRepository) }
+    initializer { FileViewModel(aplikasi().localFileRepository) }
     initializer { JournalDetailViewModel(idDariRute(), aplikasi().journalRepository) }
 }
 

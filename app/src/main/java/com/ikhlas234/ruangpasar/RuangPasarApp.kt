@@ -11,6 +11,7 @@ import com.ikhlas234.ruangpasar.data.repository.BookmarkRepository
 import com.ikhlas234.ruangpasar.data.repository.BookmarkRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.JournalRepository
 import com.ikhlas234.ruangpasar.data.repository.JournalRepositoryImpl
+import com.ikhlas234.ruangpasar.data.repository.LocalFileRepository
 import com.ikhlas234.ruangpasar.data.repository.NewsRepository
 import com.ikhlas234.ruangpasar.data.repository.NewsRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.StatusBookmark
@@ -21,6 +22,7 @@ class RuangPasarApp : Application() {
     private val api by lazy { ApiClient(sesi) }
     private val statusBookmark = StatusBookmark()
     val aiRepository: AiRepository by lazy { AiRepositoryImpl(api.ai, sesi) }
+    val localFileRepository by lazy { LocalFileRepository(this) }
     val bookmarkRepository: BookmarkRepository by lazy { BookmarkRepositoryImpl(api.bookmarks, statusBookmark) }
     val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api.auth, sesi, api.pembaru) }
     val journalRepository: JournalRepository by lazy { JournalRepositoryImpl(api.journals, statusBookmark) }
