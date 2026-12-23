@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.repository.JenisKonten
 import com.ikhlas234.ruangpasar.data.repository.KunciKonten
+import com.ikhlas234.ruangpasar.data.repository.ModeAlya
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BadgeKategori
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BarisMeta
 import com.ikhlas234.ruangpasar.ui.screen.komponen.GambarBerita
@@ -39,7 +40,7 @@ import com.ikhlas234.ruangpasar.util.Waktu
 
 // Rute journal_detail/{id} (REQ-31, REQ-33, REQ-34)
 @Composable
-fun JournalDetailScreen(vm: JournalDetailViewModel, admin: Boolean, kembali: () -> Unit, tekanBookmark: (KunciKonten) -> Unit, edit: (Long) -> Unit, menyusul: () -> Unit) {
+fun JournalDetailScreen(vm: JournalDetailViewModel, admin: Boolean, kembali: () -> Unit, tekanBookmark: (KunciKonten) -> Unit, edit: (Long) -> Unit, tanyaAlya: (KunciKonten, ModeAlya) -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val j = state.isi
     val konten = KunciKonten(JenisKonten.JURNAL, j?.idJournal ?: 0)
@@ -75,10 +76,10 @@ fun JournalDetailScreen(vm: JournalDetailViewModel, admin: Boolean, kembali: () 
             Text(stringResource(R.string.bookmark), modifier = Modifier.padding(start = 8.dp))
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = menyusul, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {
+            OutlinedButton(onClick = { tanyaAlya(konten, ModeAlya.RINGKAS) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {
                 Text(stringResource(R.string.ringkas_ai))
             }
-            Button(onClick = menyusul, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {
+            Button(onClick = { tanyaAlya(konten, ModeAlya.TANYA) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {
                 Icon(painterResource(R.drawable.ic_alya), null, Modifier.size(18.dp))
                 Text(stringResource(R.string.tanya_ai), modifier = Modifier.padding(start = 8.dp))
             }

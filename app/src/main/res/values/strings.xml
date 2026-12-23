@@ -207,6 +207,49 @@
     <string name="edit_catatan">Edit Catatan</string>
     <string name="ekspor">Ekspor</string>
 
+    <!-- Alya AI (REQ-45 sampai REQ-49) -->
+    <string name="disclaimer_banner">Jawaban Alya AI bersifat edukasi, bukan rekomendasi beli/jual. Selalu lakukan riset mandiri (DYOR).</string>
+    <string name="disclaimer_judul">Disclaimer Edukasi</string>
+    <string name="disclaimer_lengkap">Penjelasan Alya AI disajikan semata-mata untuk edukasi dan literasi keuangan, BUKAN saran investasi, rekomendasi beli/jual, prediksi harga, atau nasihat keuangan profesional. Keputusan finansial sepenuhnya tanggung jawab pengguna (DYOR).</string>
+    <string name="konteks_berita">Konteks berita</string>
+    <string name="konteks_jurnal">Konteks jurnal</string>
+    <string name="tanya_alya">Tanya Alya</string>
+    <string name="petunjuk_tanya">5–500 karakter</string>
+    <string name="kirim">Kirim</string>
+    <string name="simpan_catatan">Simpan Catatan</string>
+    <string name="saran_jelaskan_berita">Jelaskan berita ini</string>
+    <string name="saran_jelaskan_jurnal">Jelaskan jurnal ini</string>
+    <string name="saran_ringkas">Ringkas (TL;DR)</string>
+    <string name="saran_dampak">Apa dampaknya bagi pemula?</string>
+    <string name="saran_umum_1">Apa itu IHSG?</string>
+    <string name="saran_umum_2">Apa beda saham dan reksadana?</string>
+    <string name="saran_umum_3">Apa itu diversifikasi?</string>
+
+    <!-- Riwayat AI (REQ-51 sampai REQ-53) -->
+    <string name="cari_riwayat">Cari judul, pertanyaan, atau jawaban</string>
+    <string name="riwayat_kosong">Belum ada riwayat. Setiap jawaban Alya AI otomatis tersimpan di sini.</string>
+    <string name="riwayat_tidak_cocok">Tidak ada riwayat yang cocok</string>
+    <string name="riwayat_gagal">Riwayat belum bisa dimuat</string>
+    <string name="riwayat_tidak_ada">Riwayat Alya AI tidak ditemukan</string>
+    <string name="detail_riwayat">Riwayat AI</string>
+    <string name="edit_riwayat">Edit Riwayat</string>
+    <string name="petunjuk_judul_riwayat">3–120 karakter</string>
+    <string name="hapus_riwayat_tanya">Hapus riwayat ini?</string>
+    <string name="hapus_riwayat_isi">Pertanyaan, jawaban, dan catatannya akan dihapus. File yang sudah diekspor tidak ikut terhapus.</string>
+    <string name="pertanyaan">Pertanyaan</string>
+    <string name="jawaban_alya">Jawaban Alya AI</string>
+    <string name="konten_asal">Konten asal</string>
+
+    <!-- Ekspor (REQ-56 sampai REQ-59) -->
+    <string name="nama_file">Nama file</string>
+    <string name="petunjuk_nama_file">1–60 karakter</string>
+    <string name="galat_nama_file">1–60 karakter, tanpa / \\ : * \? \" &lt; &gt; |</string>
+    <string name="ekspor_tanggal">Tanggal ekspor</string>
+    <string name="ringkasan_konten">Ringkasan konten</string>
+    <string name="ekspor_tersimpan">Tersimpan: %1$s</string>
+    <string name="galat_ruang">Ruang penyimpanan kurang dari 5 MB. Ekspor dibatalkan.</string>
+    <string name="galat_ekspor">File gagal dibuat. Silakan coba lagi.</string>
+
     <!-- Waktu relatif (REQ-17) -->
     <string name="waktu_baru_saja">Baru saja</string>
     <string name="waktu_menit">%1$d mnt lalu</string>

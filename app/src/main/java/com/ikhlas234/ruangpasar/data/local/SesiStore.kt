@@ -80,6 +80,9 @@ class SesiStore(context: Context) : SimpananToken {
     // REQ-69: waktu terakhir riwayat Notifikasi dilihat (epoch milidetik). Diisi oleh layar Notifikasi.
     val notifikasiDilihat: Flow<Long?> = store.data.map { it[NOTIFIKASI_DILIHAT] }.distinctUntilChanged()
 
+    // REQ-55: gaya jawaban Alya AI, RINGKAS (bawaan) atau DETAIL. Diubah dari Pengaturan Alya AI.
+    val gayaJawaban: Flow<String> = store.data.map { it[GAYA_JAWABAN] ?: "RINGKAS" }.distinctUntilChanged()
+
     private fun pasangan(p: Preferences, a: Preferences.Key<String>, b: Preferences.Key<String>): Pair<String, String>? {
         return Pair(p[a] ?: return null, p[b] ?: return null)
     }
@@ -92,6 +95,7 @@ class SesiStore(context: Context) : SimpananToken {
         val ROLE = stringPreferencesKey("role")
         val PERLU_MINAT = booleanPreferencesKey("perlu_minat")
         val NOTIFIKASI_DILIHAT = longPreferencesKey("notifikasi_dilihat")
+        val GAYA_JAWABAN = stringPreferencesKey("gaya_jawaban")
         val AKUN_NAMA = stringPreferencesKey("akun_nama")
         val AKUN_EMAIL = stringPreferencesKey("akun_email")
     }

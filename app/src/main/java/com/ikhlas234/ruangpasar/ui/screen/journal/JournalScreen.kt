@@ -39,6 +39,7 @@ import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.remote.JurnalDto
 import com.ikhlas234.ruangpasar.data.repository.JenisKonten
 import com.ikhlas234.ruangpasar.data.repository.KunciKonten
+import com.ikhlas234.ruangpasar.data.repository.ModeAlya
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BadgeKategori
 import com.ikhlas234.ruangpasar.ui.screen.komponen.ChipSaringan
 import com.ikhlas234.ruangpasar.ui.screen.komponen.DaftarBertahap
@@ -58,7 +59,7 @@ import com.ikhlas234.ruangpasar.util.Waktu
 
 // Layar 8 mockup USER dan A5 ADMIN, rute journal (REQ-27 sampai REQ-29, REQ-34, REQ-35)
 @Composable
-fun JournalScreen(vm: JournalViewModel, admin: Boolean, bukaJurnal: (Long) -> Unit, tekanBookmark: (KunciKonten) -> Unit, tulis: () -> Unit, menyusul: () -> Unit) {
+fun JournalScreen(vm: JournalViewModel, admin: Boolean, bukaJurnal: (Long) -> Unit, tekanBookmark: (KunciKonten) -> Unit, tulis: () -> Unit, tanyaAlya: (KunciKonten, ModeAlya) -> Unit) {
     val state by vm.daftar.collectAsStateWithLifecycle()
     val saringan by vm.saringan.collectAsStateWithLifecycle()
     val terbaru by vm.terbaru.collectAsStateWithLifecycle()
@@ -112,7 +113,7 @@ fun JournalScreen(vm: JournalViewModel, admin: Boolean, bukaJurnal: (Long) -> Un
                 }
             }
             state.unggulan?.let { j ->
-                item(key = "unggulan") { KartuJurnalUnggulan(j, buka = { bukaJurnal(j.idJournal) }, tekanBookmark, ringkas = menyusul) }
+                item(key = "unggulan") { KartuJurnalUnggulan(j, buka = { bukaJurnal(j.idJournal) }, tekanBookmark, ringkas = { tanyaAlya(KunciKonten(JenisKonten.JURNAL, j.idJournal), ModeAlya.RINGKAS) }) }
             }
             item(key = "koleksi") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -127,7 +128,7 @@ fun JournalScreen(vm: JournalViewModel, admin: Boolean, bukaJurnal: (Long) -> Un
                 }
             }
         },
-    ) { jurnal -> KartuJurnal(jurnal, buka = { bukaJurnal(jurnal.idJournal) }, tekanBookmark, tanya = menyusul) }
+    ) { jurnal -> KartuJurnal(jurnal, buka = { bukaJurnal(jurnal.idJournal) }, tekanBookmark, tanya = { tanyaAlya(KunciKonten(JenisKonten.JURNAL, jurnal.idJournal), ModeAlya.TANYA) }) }
 }
 
 @Composable
@@ -141,7 +142,7 @@ private fun KartuJurnalUnggulan(j: JurnalDto, buka: () -> Unit, tekanBookmark: (
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BadgeKategori(j.category)
-                // REQ-28: membuka Alya AI mode RINGKAS (dibuat pada tahap Alya AI)
+                // REQ-28: membuka Alya AI mode RINGKAS
                 AssistChip(
                     onClick = ringkas,
                     label = { Text(stringResource(R.string.tldr_ai), fontSize = 12.sp) },

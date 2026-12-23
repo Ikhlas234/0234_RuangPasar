@@ -42,6 +42,9 @@ import androidx.navigation.navArgument
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.repository.JenisKonten
 import com.ikhlas234.ruangpasar.data.repository.KunciKonten
+import com.ikhlas234.ruangpasar.data.repository.ModeAlya
+import com.ikhlas234.ruangpasar.ui.screen.ai.AiAssistantScreen
+import com.ikhlas234.ruangpasar.ui.screen.ai.AiDetailScreen
 import com.ikhlas234.ruangpasar.ui.screen.collection.CollectionScreen
 import com.ikhlas234.ruangpasar.ui.screen.explore.ExploreScreen
 import com.ikhlas234.ruangpasar.ui.screen.home.HomeScreen
@@ -63,10 +66,12 @@ import com.ikhlas234.ruangpasar.ui.theme.DiAtasChipAktif
 import com.ikhlas234.ruangpasar.ui.theme.DiAtasLime
 import com.ikhlas234.ruangpasar.ui.theme.HijauLime
 import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
+import com.ikhlas234.ruangpasar.ui.viewmodel.AiDetailViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.AuthViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.BookmarkViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.CollectionViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.ExploreViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.HistoryViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.HomeViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.JournalDetailViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.JournalFormViewModel
@@ -95,6 +100,15 @@ object Rute {
     const val NEWS_FORM = "news_form?id={id}"
     const val JOURNAL_FORM = "journal_form?id={id}"
 
+    const val AI_ASSISTANT = "ai_assistant?newsId={newsId}&journalId={journalId}&mode={mode}"
+    const val AI_DETAIL = "ai_detail/{id}"
+
+    fun alya(konten: KunciKonten?, mode: ModeAlya) = when (konten?.jenis) {
+        null -> "ai_assistant"
+        JenisKonten.BERITA -> "ai_assistant?newsId=${konten.id}&mode=$mode"
+        JenisKonten.JURNAL -> "ai_assistant?journalId=${konten.id}&mode=$mode"
+    }
+    fun detailRiwayat(id: Long) = "ai_detail/$id"
     fun formBerita(id: Long? = null) = if (id == null) "news_form" else "news_form?id=$id"
     fun formJurnal(id: Long? = null) = if (id == null) "journal_form" else "journal_form?id=$id"
     fun detailBerita(id: Long) = "news_detail/$id"
@@ -139,6 +153,7 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
     // Selama BottomSheet terbuka, pesannya ditampilkan di dalam BottomSheet.
     TampilkanPesan(bookmarkState.pesan.takeIf { bookmarkState.akanDisimpan == null }, snackbar, bookmark::pesanSudahTampil) {}
     val bukaKonten: (KunciKonten) -> Unit = { if (it.jenis == JenisKonten.BERITA) bukaBerita(it.id) else bukaJurnal(it.id) }
+    val tanyaAlya: (KunciKonten?, ModeAlya) -> Unit = { konten, mode -> nav.navigate(Rute.alya(konten, mode)) { launchSingleTop = true } }
     // 3.2.2: setelah menulis, detail konten baru dibuka; setelah mengedit, kembali ke detail yang sudah diperbarui.
     fun setelahDisimpan(edit: Boolean, pola: String, detail: String) {
         if (edit) nav.popBackStack() else nav.navigate(detail) { popUpTo(pola) { inclusive = true } }
@@ -193,7 +208,7 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
         floatingActionButton = {
             // SRS 4.1, REQ-45: tombol melayang Alya AI di Beranda, Jelajahi, Jurnal, dan Profil.
             if (tabAktif?.alya == true) {
-                FloatingActionButton(menyusul, containerColor = HijauLime, contentColor = DiAtasLime) {
+                FloatingActionButton({ tanyaAlya(null, ModeAlya.TANYA) }, containerColor = HijauLime, contentColor = DiAtasLime) {
                     Icon(painterResource(R.drawable.ic_alya), stringResource(R.string.alya_ai))
                 }
             }
@@ -241,19 +256,36 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                 val jelajahi = viewModel<ExploreViewModel>(factory = PabrikViewModel)
                 val daftar by jelajahi.daftar.collectAsStateWithLifecycle()
                 TampilkanPesan(daftar.pesan, snackbar, jelajahi::pesanSudahTampil, jelajahi::cobaLagi)
-                ExploreScreen(jelajahi, admin, bukaBerita, suaraTidakAda, bookmark::ketuk, { nav.navigate(Rute.formBerita()) }, menyusul)
+                ExploreScreen(jelajahi, admin, bukaBerita, suaraTidakAda, bookmark::ketuk, { nav.navigate(Rute.formBerita()) }, tanyaAlya)
             }
             composable(Rute.JOURNAL) {
                 val jurnal = viewModel<JournalViewModel>(factory = PabrikViewModel)
                 val daftar by jurnal.daftar.collectAsStateWithLifecycle()
                 TampilkanPesan(daftar.pesan, snackbar, jurnal::pesanSudahTampil, jurnal::cobaLagi)
-                JournalScreen(jurnal, admin, bukaJurnal, bookmark::ketuk, { nav.navigate(Rute.formJurnal()) }, menyusul)
+                JournalScreen(jurnal, admin, bukaJurnal, bookmark::ketuk, { nav.navigate(Rute.formJurnal()) }, tanyaAlya)
             }
             composable(Rute.COLLECTION) {
                 val koleksi = viewModel<CollectionViewModel>(factory = PabrikViewModel)
                 val daftar by koleksi.daftar.collectAsStateWithLifecycle()
                 TampilkanPesan(daftar.pesan, snackbar, koleksi::pesanSudahTampil, koleksi::cobaLagi)
-                CollectionScreen(koleksi, bookmark::ketuk, bukaKonten, menyusul)
+                val riwayat = viewModel<HistoryViewModel>(factory = PabrikViewModel)
+                val daftarRiwayat by riwayat.daftar.collectAsStateWithLifecycle()
+                TampilkanPesan(daftarRiwayat.pesan, snackbar, riwayat::pesanSudahTampil, riwayat::cobaLagi)
+                CollectionScreen(
+                    koleksi, bookmark::ketuk, bukaKonten, riwayat,
+                    bukaRiwayat = { nav.navigate(Rute.detailRiwayat(it)) { launchSingleTop = true } },
+                    ekspor = { menyusul() },
+                )
+            }
+            composable(Rute.AI_ASSISTANT, listOf("newsId", "journalId", "mode").map { navArgument(it) { nullable = true } }) {
+                AiAssistantScreen(viewModel(factory = PabrikViewModel), { nav.popBackStack() }, { menyusul() })
+            }
+            composable(Rute.AI_DETAIL) {
+                val detail = viewModel<AiDetailViewModel>(factory = PabrikViewModel)
+                val s by detail.state.collectAsStateWithLifecycle()
+                TampilkanPesan(s.pesan, snackbar, detail::pesanSudahTampil, detail::muat)
+                SetelahDihapus(s.selesaiDihapus, snackbar) { nav.popBackStack() }
+                AiDetailScreen(detail, { nav.popBackStack() }, bukaKonten, { menyusul() })
             }
             composable(Rute.NEWS_FORM, listOf(navArgument("id") { nullable = true })) {
                 val form = viewModel<NewsFormViewModel>(factory = PabrikViewModel)
@@ -274,14 +306,14 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                 val s by detail.state.collectAsStateWithLifecycle()
                 TampilkanPesan(s.pesan, snackbar, detail::pesanSudahTampil, detail::cobaLagi)
                 SetelahDihapus(s.selesaiDihapus, snackbar) { nav.popBackStack() }
-                NewsDetailScreen(detail, admin, { nav.popBackStack() }, { tampilkan(R.string.sumber_tidak_bisa_dibuka) }, bookmark::ketuk, { nav.navigate(Rute.formBerita(it)) }, menyusul)
+                NewsDetailScreen(detail, admin, { nav.popBackStack() }, { tampilkan(R.string.sumber_tidak_bisa_dibuka) }, bookmark::ketuk, { nav.navigate(Rute.formBerita(it)) }, tanyaAlya)
             }
             composable(Rute.JOURNAL_DETAIL) {
                 val detail = viewModel<JournalDetailViewModel>(factory = PabrikViewModel)
                 val s by detail.state.collectAsStateWithLifecycle()
                 TampilkanPesan(s.pesan, snackbar, detail::pesanSudahTampil, detail::cobaLagi)
                 SetelahDihapus(s.selesaiDihapus, snackbar) { nav.popBackStack() }
-                JournalDetailScreen(detail, admin, { nav.popBackStack() }, bookmark::ketuk, { nav.navigate(Rute.formJurnal(it)) }, menyusul)
+                JournalDetailScreen(detail, admin, { nav.popBackStack() }, bookmark::ketuk, { nav.navigate(Rute.formJurnal(it)) }, tanyaAlya)
             }
             composable(Rute.PROFILE) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {

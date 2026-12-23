@@ -57,17 +57,20 @@ import com.ikhlas234.ruangpasar.ui.theme.TeksAbuTerang
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.ui.viewmodel.CollectionViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.DetailKoleksiState
+import com.ikhlas234.ruangpasar.ui.viewmodel.HistoryViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.SaringanKoleksi
 import com.ikhlas234.ruangpasar.util.Waktu
 
-// Layar 10 mockup USER, rute collection (REQ-38). Riwayat AI dan File Lokal dibuat pada tahap berikutnya.
+// Layar 10 mockup USER, rute collection (REQ-38). File Lokal dibuat pada tahap berikutnya.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CollectionScreen(
     vm: CollectionViewModel,
     tekanBookmark: (KunciKonten) -> Unit,
     bukaKonten: (KunciKonten) -> Unit,
-    menyusul: () -> Unit,
+    riwayat: HistoryViewModel,
+    bukaRiwayat: (Long) -> Unit,
+    ekspor: (KoleksiDto) -> Unit,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val detail by vm.detail.collectAsStateWithLifecycle()
@@ -90,8 +93,11 @@ fun CollectionScreen(
                 )
             }
         }
-        if (tab == 0) TabTersimpan(vm, tekanBookmark)
-        else Text(stringResource(R.string.menyusul), color = TeksRedup, modifier = Modifier.padding(16.dp))
+        when (tab) {
+            0 -> TabTersimpan(vm, tekanBookmark)
+            1 -> TabRiwayat(riwayat, bukaRiwayat)
+            else -> Text(stringResource(R.string.menyusul), color = TeksRedup, modifier = Modifier.padding(16.dp))
+        }
     }
 
     detail?.let { d ->
@@ -102,7 +108,7 @@ fun CollectionScreen(
                 vm.tutupDetail()
                 bukaKonten(d.koleksi.konten)
             },
-            ekspor = menyusul,
+            ekspor = { ekspor(d.koleksi) },
         )
     }
 }
@@ -204,7 +210,7 @@ private fun LembarDetail(d: DetailKoleksiState, vm: CollectionViewModel, hapus: 
                 TombolUtama(stringResource(R.string.buka_konten), buka)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     TextButton(onClick = vm::mulaiEdit) { Text(stringResource(R.string.edit_catatan)) }
-                    TextButton(onClick = { vm.tutupDetail(); ekspor() }) { Text(stringResource(R.string.ekspor)) }
+                    TextButton(onClick = { ekspor(); vm.tutupDetail() }, enabled = k.summary != null) { Text(stringResource(R.string.ekspor)) }
                     TextButton(onClick = hapus) { Text(stringResource(R.string.hapus), color = MaterialTheme.colorScheme.error) }
                 }
             }

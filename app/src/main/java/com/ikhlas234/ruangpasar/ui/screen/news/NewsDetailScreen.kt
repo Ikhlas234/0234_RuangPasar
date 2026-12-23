@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.repository.JenisKonten
 import com.ikhlas234.ruangpasar.data.repository.KunciKonten
+import com.ikhlas234.ruangpasar.data.repository.ModeAlya
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BadgeKategori
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BarisMeta
 import com.ikhlas234.ruangpasar.ui.screen.komponen.GambarBerita
@@ -41,7 +42,7 @@ import com.ikhlas234.ruangpasar.util.Waktu
 
 // Layar 7 mockup USER dan A3 ADMIN, rute news_detail/{id} (REQ-20, REQ-21, REQ-24)
 @Composable
-fun NewsDetailScreen(vm: NewsDetailViewModel, admin: Boolean, kembali: () -> Unit, sumberGagal: () -> Unit, tekanBookmark: (KunciKonten) -> Unit, edit: (Long) -> Unit, menyusul: () -> Unit) {
+fun NewsDetailScreen(vm: NewsDetailViewModel, admin: Boolean, kembali: () -> Unit, sumberGagal: () -> Unit, tekanBookmark: (KunciKonten) -> Unit, edit: (Long) -> Unit, tanyaAlya: (KunciKonten, ModeAlya) -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val b = state.isi
     val konten = KunciKonten(JenisKonten.BERITA, b?.idNews ?: 0)
@@ -83,7 +84,7 @@ fun NewsDetailScreen(vm: NewsDetailViewModel, admin: Boolean, kembali: () -> Uni
                 Icon(painterResource(if (tersimpan) R.drawable.ic_bookmark_isi else R.drawable.ic_bookmark), null, Modifier.size(18.dp))
                 Text(stringResource(R.string.bookmark), modifier = Modifier.padding(start = 8.dp))
             }
-            Button(onClick = menyusul, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {
+            Button(onClick = { tanyaAlya(konten, ModeAlya.TANYA) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {
                 Icon(painterResource(R.drawable.ic_alya), null, Modifier.size(18.dp))
                 Text(stringResource(R.string.tanya_ai), modifier = Modifier.padding(start = 8.dp))
             }

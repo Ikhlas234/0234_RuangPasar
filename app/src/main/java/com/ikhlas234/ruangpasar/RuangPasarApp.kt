@@ -3,6 +3,8 @@ package com.ikhlas234.ruangpasar
 import android.app.Application
 import com.ikhlas234.ruangpasar.data.local.SesiStore
 import com.ikhlas234.ruangpasar.data.remote.ApiClient
+import com.ikhlas234.ruangpasar.data.repository.AiRepository
+import com.ikhlas234.ruangpasar.data.repository.AiRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.AuthRepository
 import com.ikhlas234.ruangpasar.data.repository.AuthRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.BookmarkRepository
@@ -18,6 +20,7 @@ class RuangPasarApp : Application() {
     private val sesi by lazy { SesiStore(this) }
     private val api by lazy { ApiClient(sesi) }
     private val statusBookmark = StatusBookmark()
+    val aiRepository: AiRepository by lazy { AiRepositoryImpl(api.ai, sesi) }
     val bookmarkRepository: BookmarkRepository by lazy { BookmarkRepositoryImpl(api.bookmarks, statusBookmark) }
     val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api.auth, sesi, api.pembaru) }
     val journalRepository: JournalRepository by lazy { JournalRepositoryImpl(api.journals, statusBookmark) }

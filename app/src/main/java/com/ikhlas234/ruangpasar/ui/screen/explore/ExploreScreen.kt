@@ -31,6 +31,7 @@ import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.remote.BeritaDto
 import com.ikhlas234.ruangpasar.data.repository.JenisKonten
 import com.ikhlas234.ruangpasar.data.repository.KunciKonten
+import com.ikhlas234.ruangpasar.data.repository.ModeAlya
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BadgeKategori
 import com.ikhlas234.ruangpasar.ui.screen.komponen.ChipSaringan
 import com.ikhlas234.ruangpasar.ui.screen.komponen.DaftarBertahap
@@ -55,7 +56,7 @@ fun ExploreScreen(
     suaraTidakAda: () -> Unit,
     tekanBookmark: (KunciKonten) -> Unit,
     tulis: () -> Unit,
-    menyusul: () -> Unit,
+    tanyaAlya: (KunciKonten, ModeAlya) -> Unit,
 ) {
     val state by vm.daftar.collectAsStateWithLifecycle()
     val saringan by vm.saringan.collectAsStateWithLifecycle()
@@ -110,7 +111,7 @@ fun ExploreScreen(
         KartuBerita(
             berita,
             stringResource(R.string.tanya_ai),
-            tekanTombol = menyusul,
+            tekanTombol = { tanyaAlya(KunciKonten(JenisKonten.BERITA, berita.idNews), ModeAlya.TANYA) },
             tekanBookmark = tekanBookmark,
             modifier = Modifier.clickable { bukaBerita(berita.idNews) },
         )

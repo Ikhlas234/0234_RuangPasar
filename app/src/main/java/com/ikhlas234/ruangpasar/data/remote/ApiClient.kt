@@ -94,6 +94,24 @@ interface JournalApi {
     suspend fun hapus(@Path("id") id: Long): Response<ApiResponse<JsonElement>>
 }
 
+// Endpoint Alya AI (Tabel 4.2)
+interface AiApi {
+    @POST("ai/discussions")
+    suspend fun tanya(@Body body: TanyaRequest): Response<ApiResponse<RiwayatDto>>
+
+    @GET("ai/discussions")
+    suspend fun daftar(@Query("q") q: String?, @Query("page") page: Int): Response<ApiResponse<List<RiwayatDto>>>
+
+    @GET("ai/discussions/{id}")
+    suspend fun detail(@Path("id") id: Long): Response<ApiResponse<RiwayatDto>>
+
+    @PUT("ai/discussions/{id}")
+    suspend fun ubah(@Path("id") id: Long, @Body body: UbahRiwayatRequest): Response<ApiResponse<RiwayatDto>>
+
+    @DELETE("ai/discussions/{id}")
+    suspend fun hapus(@Path("id") id: Long): Response<ApiResponse<JsonElement>>
+}
+
 // Endpoint koleksi (Tabel 4.2)
 interface BookmarkApi {
     @GET("bookmarks")
@@ -124,7 +142,8 @@ class ApiClient(simpanan: SimpananToken) {
 
     private val okHttpDasar = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
+        // Lebih lama dari batas 30 detik Alya AI di server, supaya balasan 503 sempat diterima (REQ-49).
+        .readTimeout(40, TimeUnit.SECONDS)
         .build()
 
     // Pembaruan token memakai klien tanpa Authenticator supaya tidak memanggil dirinya sendiri.
@@ -149,6 +168,7 @@ class ApiClient(simpanan: SimpananToken) {
     val auth: AuthApi = utama.create(AuthApi::class.java)
     val news: NewsApi = utama.create(NewsApi::class.java)
     val journals: JournalApi = utama.create(JournalApi::class.java)
+    val ai: AiApi = utama.create(AiApi::class.java)
     val bookmarks: BookmarkApi = utama.create(BookmarkApi::class.java)
 
     private fun retrofit(klien: OkHttpClient) = Retrofit.Builder()
