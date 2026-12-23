@@ -28,11 +28,11 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 | No | Fitur (SRS) | Status |
 |---|---|---|
 | 3.1 | Autentikasi JWT, Google Sign-In & Otorisasi Peran | Selesai: Splash, Login, Daftar Akun, Pilih Minat, Masuk dengan Google, token terenkripsi, masuk otomatis, pembaruan token, sesi berakhir, dan Logout |
-| 3.2 | Manajemen Berita Pasar (Beranda & Jelajahi) | Selesai: Beranda, Jelajahi, Detail Berita, serta tulis, edit, dan hapus berita oleh ADMIN; tombol Tanya AI menyusul di fitur 3.5 |
-| 3.3 | Manajemen Jurnal Analisis & Intel Pasar | Selesai: tab Jurnal, Detail Jurnal, serta tulis, edit, dan hapus jurnal oleh ADMIN; tombol Tanya AI dan Ringkas dengan AI menyusul di fitur 3.5 |
-| 3.4 | Koleksi Bookmark & Catatan Belajar | Sebagian: bookmark dengan catatan, Koleksi Tersimpan, pencarian, edit catatan, dan hapus selesai; ekspor belum |
-| 3.5 | Asisten Alya AI & Riwayat Analisis | Belum dikerjakan |
-| 3.6 | Ringkasan File Lokal (.pdf / .txt) | Belum dikerjakan |
+| 3.2 | Manajemen Berita Pasar (Beranda & Jelajahi) | Selesai: Beranda, Jelajahi, Detail Berita, serta tulis, edit, dan hapus berita oleh ADMIN |
+| 3.3 | Manajemen Jurnal Analisis & Intel Pasar | Selesai: tab Jurnal, Detail Jurnal, serta tulis, edit, dan hapus jurnal oleh ADMIN |
+| 3.4 | Koleksi Bookmark & Catatan Belajar | Selesai: bookmark dengan catatan, Koleksi Tersimpan, pencarian, edit catatan, ekspor, dan hapus |
+| 3.5 | Asisten Alya AI & Riwayat Analisis | Selesai: layar Alya AI (sudah diuji dengan Claude asli), Riwayat AI, edit, ekspor, dan hapus; pilihan gaya jawaban menyusul di Pengaturan Alya AI |
+| 3.6 | Ringkasan File Lokal (.pdf / .txt) | Sebagian: ekspor PDF dan TXT selesai; tab File Lokal (buka, cari, ganti nama, hapus) belum |
 | 3.7 | Profil Pengguna, Keamanan & Preferensi | Belum dikerjakan |
 | 3.8 | Pembaruan Konten Real-Time (WebSocket) | Belum dikerjakan |
 
@@ -63,3 +63,5 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 | Tambah layar Jurnal (label edisi, jurnal unggulan, Koleksi Jurnal Terkurasi) dan Detail Jurnal | [0442198](https://github.com/Ikhlas234/0234_RuangPasar/commit/0442198) |
 | Tambah bookmark dengan catatan belajar dan layar Koleksi Tersimpan | [85397d4](https://github.com/Ikhlas234/0234_RuangPasar/commit/85397d4) |
 | Tambah Form Berita dan Form Jurnal (tulis dan edit) untuk ADMIN | [db3c1d0](https://github.com/Ikhlas234/0234_RuangPasar/commit/db3c1d0) |
+| Tambah layar Alya AI (Claude API lewat backend) dan Riwayat AI | [f291621](https://github.com/Ikhlas234/0234_RuangPasar/commit/f291621) |
+| Tambah ekspor jawaban Alya dan koleksi ke file PDF dan TXT | [a64d667](https://github.com/Ikhlas234/0234_RuangPasar/commit/a64d667) |
