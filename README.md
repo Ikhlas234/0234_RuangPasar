@@ -31,9 +31,9 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 | 3.2 | Manajemen Berita Pasar (Beranda & Jelajahi) | Selesai: Beranda, Jelajahi, Detail Berita, serta tulis, edit, dan hapus berita oleh ADMIN |
 | 3.3 | Manajemen Jurnal Analisis & Intel Pasar | Selesai: tab Jurnal, Detail Jurnal, serta tulis, edit, dan hapus jurnal oleh ADMIN |
 | 3.4 | Koleksi Bookmark & Catatan Belajar | Selesai: bookmark dengan catatan, Koleksi Tersimpan, pencarian, edit catatan, ekspor, dan hapus |
-| 3.5 | Asisten Alya AI & Riwayat Analisis | Selesai: layar Alya AI (sudah diuji dengan Claude asli), Riwayat AI, edit, ekspor, dan hapus; pilihan gaya jawaban menyusul di Pengaturan Alya AI |
-| 3.6 | Ringkasan File Lokal (.pdf / .txt) | Sebagian: ekspor PDF dan TXT selesai; tab File Lokal (buka, cari, ganti nama, hapus) belum |
-| 3.7 | Profil Pengguna, Keamanan & Preferensi | Belum dikerjakan |
+| 3.5 | Asisten Alya AI & Riwayat Analisis | Selesai: layar Alya AI (sudah diuji dengan Claude asli), gaya jawaban Ringkas atau Detail, Riwayat AI, edit, ekspor, dan hapus |
+| 3.6 | Ringkasan File Lokal (.pdf / .txt) | Selesai: ekspor PDF dan TXT, tab File Lokal (cari, ganti nama, hapus), dan pembaca file tanpa internet |
+| 3.7 | Profil Pengguna, Keamanan & Preferensi | Sebagian: Profil, Edit Profil, Ubah Kata Sandi, Kunci Aplikasi Biometrik, Hapus Akun, dan gaya jawaban Alya selesai; Alert Berita, Tema, Bahasa, dan Pusat Bantuan belum |
 | 3.8 | Pembaruan Konten Real-Time (WebSocket) | Belum dikerjakan |
 
 ## Progress Mingguan
@@ -65,3 +65,6 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 | Tambah Form Berita dan Form Jurnal (tulis dan edit) untuk ADMIN | [db3c1d0](https://github.com/Ikhlas234/0234_RuangPasar/commit/db3c1d0) |
 | Tambah layar Alya AI (Claude API lewat backend) dan Riwayat AI | [f291621](https://github.com/Ikhlas234/0234_RuangPasar/commit/f291621) |
 | Tambah ekspor jawaban Alya dan koleksi ke file PDF dan TXT | [a64d667](https://github.com/Ikhlas234/0234_RuangPasar/commit/a64d667) |
+| Tambah tab File Lokal (cari, ganti nama, hapus) dan pembaca PDF dan TXT tanpa internet | [45bea35](https://github.com/Ikhlas234/0234_RuangPasar/commit/45bea35) |
+| Tambah Profil, Edit Profil, Keamanan Akun (ubah kata sandi, kunci biometrik, hapus akun), dan gaya jawaban Alya | [3dc70d6](https://github.com/Ikhlas234/0234_RuangPasar/commit/3dc70d6) |
+| Samakan opsi login Google, waktu tunggu jaringan, Retrofit 2, dan orientasi portrait dengan SRS | [90ede83](https://github.com/Ikhlas234/0234_RuangPasar/commit/90ede83) |
