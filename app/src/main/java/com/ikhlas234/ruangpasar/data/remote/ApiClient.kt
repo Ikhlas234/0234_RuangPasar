@@ -15,6 +15,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.HTTP
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -37,6 +38,15 @@ interface AuthApi {
 
     @POST("auth/logout")
     suspend fun logout(): Response<ApiResponse<JsonElement>>
+
+    @GET("users/me")
+    suspend fun profil(): Response<ApiResponse<UserDto>>
+
+    @PUT("users/me/password")
+    suspend fun ubahSandi(@Body body: UbahSandiRequest): Response<ApiResponse<TokenBaru>>
+
+    @HTTP(method = "DELETE", path = "users/me", hasBody = true)
+    suspend fun hapusAkun(@Body body: HapusAkunRequest): Response<ApiResponse<JsonElement>>
 
     @PUT("users/me")
     suspend fun ubahProfil(@Body body: UbahProfilRequest): Response<ApiResponse<UserDto>>

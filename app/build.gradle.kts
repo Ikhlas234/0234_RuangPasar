@@ -68,6 +68,9 @@ dependencies {
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
+    // REQ-67: kunci biometrik (BiometricPrompt membutuhkan FragmentActivity dari AppCompat)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.biometric)
     // REQ-17: gambar berita dari URL
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

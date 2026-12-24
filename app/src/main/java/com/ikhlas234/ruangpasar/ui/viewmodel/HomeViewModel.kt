@@ -11,19 +11,21 @@ import com.ikhlas234.ruangpasar.data.repository.NewsRepository
 import com.ikhlas234.ruangpasar.data.repository.UrutanBerita
 import com.ikhlas234.ruangpasar.util.KategoriBerita
 import com.ikhlas234.ruangpasar.util.Teks
+import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Duration
-import java.time.Instant
 
 // Pencarian, chip, dan urutan di Beranda. untukmu dan kategori tidak pernah aktif bersamaan.
 data class SaringanBeranda(
@@ -49,7 +51,7 @@ data class HomeUiState(
 )
 
 // Beranda (SRS 3.2, REQ-14 sampai REQ-17, REQ-25, REQ-26)
-class HomeViewModel(private val news: NewsRepository, auth: AuthRepository) : ViewModel() {
+class HomeViewModel(private val news: NewsRepository, auth: AuthRepository, profilDiubah: Flow<Unit>) : ViewModel() {
 
     val pengguna: StateFlow<PenggunaSesi?> =
         auth.pengguna.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -61,7 +63,7 @@ class HomeViewModel(private val news: NewsRepository, auth: AuthRepository) : Vi
 
     init {
         muat()
-        viewModelScope.launch { news.disimpan.collect { segarkan() } }
+        viewModelScope.launch { merge(news.disimpan, profilDiubah).collect { segarkan() } }
         viewModelScope.launch {
             news.dihapus.collect { id -> _state.update { s -> s.copy(berita = s.berita.filterNot { it.idNews == id }) } }
         }

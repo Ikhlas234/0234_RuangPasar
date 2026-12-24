@@ -66,6 +66,9 @@ class PembaruToken(
     // Logout: menunggu pembaruan yang sedang berjalan supaya token baru tidak tersimpan lagi sesudahnya.
     suspend fun hapusSesi() = kunci.withLock { simpanan.hapusSesi() }
 
+    // Untuk perubahan sesi lain (ganti kata sandi, hapus akun) yang tidak boleh bersamaan dengan pembaruan token.
+    suspend fun denganKunci(aksi: suspend () -> Unit) = kunci.withLock { aksi() }
+
     private suspend fun akhiri(): HasilPembaruan {
         simpanan.hapusSesi()
         _sesiBerakhir.tryEmit(Unit)

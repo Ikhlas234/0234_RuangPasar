@@ -80,6 +80,32 @@ class SesiStore(context: Context) : SimpananToken {
     // REQ-69: waktu terakhir riwayat Notifikasi dilihat (epoch milidetik). Diisi oleh layar Notifikasi.
     val notifikasiDilihat: Flow<Long?> = store.data.map { it[NOTIFIKASI_DILIHAT] }.distinctUntilChanged()
 
+    // REQ-65: nama di kartu sambutan dan akun tersimpan ikut berubah setelah profil diedit.
+    suspend fun perbaruiPengguna(nama: String, email: String, role: String) {
+        store.edit {
+            it[NAMA] = nama
+            it[EMAIL] = email
+            it[ROLE] = role
+            if (it[AKUN_EMAIL] == email) it[AKUN_NAMA] = nama
+        }
+    }
+
+    // REQ-73: token, akun tersimpan, dan seluruh preferensi dihapus.
+    suspend fun hapusSemua() {
+        store.edit { it.clear() }
+    }
+
+    // REQ-67: Kunci Aplikasi Biometrik
+    val kunciBiometrik: Flow<Boolean> = store.data.map { it[KUNCI_BIOMETRIK] == true }.distinctUntilChanged()
+
+    suspend fun aturKunciBiometrik(aktif: Boolean) {
+        store.edit { it[KUNCI_BIOMETRIK] = aktif }
+    }
+
+    suspend fun aturGayaJawaban(gaya: String) {
+        store.edit { it[GAYA_JAWABAN] = gaya }
+    }
+
     // REQ-55: gaya jawaban Alya AI, RINGKAS (bawaan) atau DETAIL. Diubah dari Pengaturan Alya AI.
     val gayaJawaban: Flow<String> = store.data.map { it[GAYA_JAWABAN] ?: "RINGKAS" }.distinctUntilChanged()
 
@@ -95,6 +121,7 @@ class SesiStore(context: Context) : SimpananToken {
         val ROLE = stringPreferencesKey("role")
         val PERLU_MINAT = booleanPreferencesKey("perlu_minat")
         val NOTIFIKASI_DILIHAT = longPreferencesKey("notifikasi_dilihat")
+        val KUNCI_BIOMETRIK = booleanPreferencesKey("kunci_biometrik")
         val GAYA_JAWABAN = stringPreferencesKey("gaya_jawaban")
         val AKUN_NAMA = stringPreferencesKey("akun_nama")
         val AKUN_EMAIL = stringPreferencesKey("akun_email")

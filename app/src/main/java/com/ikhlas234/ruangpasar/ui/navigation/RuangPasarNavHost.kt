@@ -63,7 +63,9 @@ import com.ikhlas234.ruangpasar.ui.screen.komponen.dokumen
 import com.ikhlas234.ruangpasar.ui.screen.login.LoginScreen
 import com.ikhlas234.ruangpasar.ui.screen.news.NewsDetailScreen
 import com.ikhlas234.ruangpasar.ui.screen.news.NewsFormScreen
+import com.ikhlas234.ruangpasar.ui.screen.profile.EditProfileScreen
 import com.ikhlas234.ruangpasar.ui.screen.profile.ProfileScreen
+import com.ikhlas234.ruangpasar.ui.screen.profile.SecurityScreen
 import com.ikhlas234.ruangpasar.ui.screen.register.RegisterInterestScreen
 import com.ikhlas234.ruangpasar.ui.screen.register.RegisterScreen
 import com.ikhlas234.ruangpasar.ui.screen.splash.SplashScreen
@@ -76,6 +78,7 @@ import com.ikhlas234.ruangpasar.ui.viewmodel.AiDetailViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.AuthViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.BookmarkViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.CollectionViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.EditProfileViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.ExploreViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.FileViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.HistoryViewModel
@@ -87,6 +90,8 @@ import com.ikhlas234.ruangpasar.ui.viewmodel.NewsDetailViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.NewsFormViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.PabrikViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.PesanAuth
+import com.ikhlas234.ruangpasar.ui.viewmodel.ProfileViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.SecurityViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.TujuanAuth
 import kotlinx.coroutines.launch
 
@@ -102,6 +107,8 @@ object Rute {
     const val FILE_VIEWER = "file_viewer/{name}"
     const val JOURNAL = "journal"
     const val PROFILE = "profile"
+    const val EDIT_PROFILE = "edit_profile"
+    const val SECURITY = "security"
     const val NEWS_DETAIL = "news_detail/{id}"
     const val JOURNAL_DETAIL = "journal_detail/{id}"
 
@@ -337,9 +344,43 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                 JournalDetailScreen(detail, admin, { nav.popBackStack() }, bookmark::ketuk, { nav.navigate(Rute.formJurnal(it)) }, tanyaAlya)
             }
             composable(Rute.PROFILE) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    ProfileScreen(pengguna, state.sedangProses, vm::keluar)
+                val profil = viewModel<ProfileViewModel>(factory = PabrikViewModel)
+                val pesan by profil.pesan.collectAsStateWithLifecycle()
+                TampilkanPesan(pesan, snackbar, profil::pesanSudahTampil, profil::muat)
+                ProfileScreen(
+                    profil,
+                    sedangKeluar = state.sedangProses,
+                    edit = { nav.navigate(Rute.EDIT_PROFILE) { launchSingleTop = true } },
+                    // REQ-64: 'Lihat' membuka Koleksi pada sub-tab Riwayat AI.
+                    lihatAnalisis = {
+                        nav.navigate(Rute.koleksi(SubTabKoleksi.RIWAYAT_AI)) {
+                            popUpTo(Rute.HOME) { saveState = true }
+                            launchSingleTop = true
+                        }
+                    },
+                    keamanan = { nav.navigate(Rute.SECURITY) { launchSingleTop = true } },
+                    menyusul = menyusul,
+                    keluar = vm::keluar,
+                )
+            }
+            composable(Rute.EDIT_PROFILE) {
+                val edit = viewModel<EditProfileViewModel>(factory = PabrikViewModel)
+                val s by edit.state.collectAsStateWithLifecycle()
+                TampilkanPesan(s.pesan, snackbar, edit::pesanSudahTampil, edit::muat)
+                LaunchedEffect(s.selesai) {
+                    if (s.selesai) {
+                        nav.popBackStack()
+                        tampilkan(R.string.profil_disimpan)
+                    }
                 }
+                EditProfileScreen(edit) { nav.popBackStack() }
+            }
+            composable(Rute.SECURITY) {
+                val keamanan = viewModel<SecurityViewModel>(factory = PabrikViewModel)
+                val s by keamanan.state.collectAsStateWithLifecycle()
+                TampilkanPesan(s.pesan, snackbar, keamanan::pesanSudahTampil, keamanan::muat)
+                LaunchedEffect(s.akunTerhapus) { if (s.akunTerhapus) vm.akunDihapus() }
+                SecurityScreen(keamanan) { nav.popBackStack() }
             }
         }
         }

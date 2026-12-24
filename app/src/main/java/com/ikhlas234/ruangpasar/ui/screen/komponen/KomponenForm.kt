@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -172,7 +173,8 @@ fun KolomSandi(
         aksiKeyboard = aksiKeyboard,
         aktif = aktif,
         akhir = {
-            IconButton(onClick = { terlihat = !terlihat }) {
+            // Dilewati tombol Next/Enter, supaya fokus langsung ke field berikutnya dan sandi tidak terbuka tanpa sengaja.
+            IconButton(onClick = { terlihat = !terlihat }, modifier = Modifier.focusProperties { canFocus = false }) {
                 Icon(
                     painterResource(if (terlihat) R.drawable.ic_mata_tutup else R.drawable.ic_mata),
                     stringResource(if (terlihat) R.string.sembunyikan_sandi else R.string.tampilkan_sandi),

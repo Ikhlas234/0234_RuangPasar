@@ -14,6 +14,8 @@ import com.ikhlas234.ruangpasar.data.repository.JournalRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.LocalFileRepository
 import com.ikhlas234.ruangpasar.data.repository.NewsRepository
 import com.ikhlas234.ruangpasar.data.repository.NewsRepositoryImpl
+import com.ikhlas234.ruangpasar.data.repository.ProfileRepository
+import com.ikhlas234.ruangpasar.data.repository.ProfileRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.StatusBookmark
 
 // Menyediakan satu objek Repository untuk seluruh aplikasi.
@@ -26,5 +28,6 @@ class RuangPasarApp : Application() {
     val bookmarkRepository: BookmarkRepository by lazy { BookmarkRepositoryImpl(api.bookmarks, statusBookmark) }
     val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api.auth, sesi, api.pembaru) }
     val journalRepository: JournalRepository by lazy { JournalRepositoryImpl(api.journals, statusBookmark) }
+    val profileRepository: ProfileRepository by lazy { ProfileRepositoryImpl(api.auth, sesi, api.pembaru, localFileRepository) }
     val newsRepository: NewsRepository by lazy { NewsRepositoryImpl(api.news, sesi, statusBookmark) }
 }

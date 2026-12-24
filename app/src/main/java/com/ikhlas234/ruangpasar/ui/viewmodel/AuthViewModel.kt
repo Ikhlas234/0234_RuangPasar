@@ -116,6 +116,11 @@ class AuthViewModel(private val repo: AuthRepository) : ViewModel() {
     private fun ubah(vararg field: FieldAkun, aksi: (AuthUiState) -> AuthUiState) =
         _state.update { aksi(it).copy(galat = it.galat - field.toSet()) }
 
+    // REQ-73: data di perangkat sudah dihapus oleh ProfileRepository.
+    fun akunDihapus() {
+        _state.value = AuthUiState(pesan = PesanAuth(teks(R.string.akun_dihapus)), tujuan = TujuanAuth.LOGIN_BERSIH)
+    }
+
     // ---------- Login email (REQ-5, REQ-9)
     fun login() {
         val s = _state.value

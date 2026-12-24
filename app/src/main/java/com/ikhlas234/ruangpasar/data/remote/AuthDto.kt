@@ -58,7 +58,21 @@ data class UserDto(
     val email: String,
     val role: String,
     val interests: List<String> = emptyList(),
+    // Hanya terisi pada /api/users/me: EMAIL atau GOOGLE, dan foto profil Google (REQ-64, REQ-66)
+    @SerialName("auth_provider") val authProvider: String? = null,
+    @SerialName("avatar_url") val avatarUrl: String? = null,
 )
+
+// PUT /api/users/me/password (REQ-66)
+@Serializable
+data class UbahSandiRequest(
+    @SerialName("old_password") val oldPassword: String,
+    @SerialName("new_password") val newPassword: String,
+)
+
+// DELETE /api/users/me (REQ-73). Akun Google tidak mengirim kata sandi.
+@Serializable
+data class HapusAkunRequest(val password: String? = null)
 
 // Balasan login (REQ-5) dan login Google (REQ-8, dengan is_new)
 @Serializable

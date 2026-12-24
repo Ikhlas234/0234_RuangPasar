@@ -14,7 +14,7 @@ import com.ikhlas234.ruangpasar.data.repository.ModeAlya
 // SRS 5.4: ViewModel menerima Repository melalui konstruktor.
 val PabrikViewModel = viewModelFactory {
     initializer { AuthViewModel(aplikasi().authRepository) }
-    initializer { HomeViewModel(aplikasi().newsRepository, aplikasi().authRepository) }
+    initializer { HomeViewModel(aplikasi().newsRepository, aplikasi().authRepository, aplikasi().profileRepository.diubah) }
     initializer { ExploreViewModel(aplikasi().newsRepository) }
     initializer { JournalViewModel(aplikasi().journalRepository) }
     initializer { NewsDetailViewModel(idDariRute(), aplikasi().newsRepository) }
@@ -33,6 +33,10 @@ val PabrikViewModel = viewModelFactory {
     initializer { AiDetailViewModel(idDariRute(), aplikasi().aiRepository) }
     initializer { FileViewModel(aplikasi().localFileRepository) }
     initializer { FileViewerViewModel(createSavedStateHandle().get<String>("name").orEmpty(), aplikasi().localFileRepository) }
+    initializer { ProfileViewModel(aplikasi().profileRepository, aplikasi().aiRepository) }
+    initializer { EditProfileViewModel(aplikasi().profileRepository) }
+    initializer { SecurityViewModel(aplikasi().profileRepository) }
+    initializer { LockViewModel(aplikasi().profileRepository) }
     initializer { JournalDetailViewModel(idDariRute(), aplikasi().journalRepository) }
 }
 

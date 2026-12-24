@@ -267,6 +267,51 @@
     <string name="file_rusak">File rusak atau tidak ditemukan</string>
     <string name="halaman_pdf">Halaman %1$d dari %2$d</string>
 
+    <!-- Profil (REQ-64, REQ-65, REQ-71, REQ-74) -->
+    <string name="edit_profil">Edit Profil</string>
+    <string name="email_tetap">Email tidak dapat diubah</string>
+    <string name="minat_kategori">Kategori minat</string>
+    <string name="profil_disimpan">Profil berhasil diperbarui</string>
+    <string name="analisis_pasar">Analisis Pasar</string>
+    <string name="analisis_jumlah">%1$s analisis Alya AI tersimpan</string>
+    <string name="lihat">Lihat</string>
+    <string name="preferensi_keamanan">Preferensi &amp; Keamanan</string>
+    <string name="keamanan_akun">Keamanan Akun</string>
+    <string name="keamanan_sub">Ubah sandi, biometrik, hapus akun</string>
+    <string name="alert_berita">Alert Berita Pasar</string>
+    <string name="alert_sub">Notifikasi berita sesuai minat</string>
+    <string name="tema_tampilan">Tema Tampilan</string>
+    <string name="tema_gelap">Gelap</string>
+    <string name="pengaturan_alya">Pengaturan Asisten AI (Alya AI)</string>
+    <string name="gaya_jawaban">Gaya jawaban</string>
+    <string name="gaya_sekarang">Gaya jawaban: %1$s</string>
+    <string name="gaya_ringkas">Ringkas</string>
+    <string name="gaya_detail">Detail</string>
+    <string name="bahasa_aplikasi">Bahasa Aplikasi</string>
+    <string name="bahasa_indonesia">Bahasa Indonesia</string>
+    <string name="pusat_bantuan">Pusat Bantuan &amp; Edukasi Pasar</string>
+    <string name="versi">RuangPasar v%1$s</string>
+
+    <!-- Keamanan Akun (REQ-66, REQ-67, REQ-73) -->
+    <string name="ubah_sandi">Ubah Kata Sandi</string>
+    <string name="ubah_sandi_sub">Perangkat lain perlu masuk lagi</string>
+    <string name="sandi_lama">Kata sandi lama</string>
+    <string name="sandi_baru">Kata sandi baru</string>
+    <string name="sandi_diubah">Kata sandi berhasil diubah</string>
+    <string name="kunci_biometrik">Kunci Aplikasi Biometrik</string>
+    <string name="kunci_biometrik_sub">Minta sidik jari, wajah, atau PIN perangkat saat aplikasi dibuka</string>
+    <string name="kunci_tidak_didukung">Tidak tersedia. Atur sidik jari, wajah, atau PIN di Pengaturan Android lebih dulu.</string>
+    <string name="kunci_judul">Buka RuangPasar</string>
+    <string name="kunci_subjudul">Buktikan bahwa ini kamu</string>
+    <string name="kunci_layar">RuangPasar terkunci</string>
+    <string name="kunci_buka">Buka Kunci</string>
+    <string name="kunci_hilang">Kunci layar perangkat sudah dimatikan. Keluar dari akun, lalu masuk lagi untuk membuka aplikasi.</string>
+    <string name="hapus_akun">Hapus Akun</string>
+    <string name="hapus_akun_sub">Akun, koleksi, dan riwayat Alya AI dihapus permanen</string>
+    <string name="hapus_akun_tanya">Hapus akun permanen?</string>
+    <string name="hapus_akun_isi">Akun, koleksi, catatan, riwayat Alya AI, dan semua file ekspor di perangkat ini akan dihapus. Tindakan ini tidak bisa dibatalkan.</string>
+    <string name="akun_dihapus">Akun berhasil dihapus</string>
+
     <!-- Waktu relatif (REQ-17) -->
     <string name="waktu_baru_saja">Baru saja</string>
     <string name="waktu_menit">%1$d mnt lalu</string>
