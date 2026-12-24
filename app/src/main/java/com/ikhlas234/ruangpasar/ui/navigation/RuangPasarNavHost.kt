@@ -1,5 +1,6 @@
 package com.ikhlas234.ruangpasar.ui.navigation
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -15,6 +16,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -46,7 +48,9 @@ import com.ikhlas234.ruangpasar.data.repository.ModeAlya
 import com.ikhlas234.ruangpasar.ui.screen.ai.AiAssistantScreen
 import com.ikhlas234.ruangpasar.ui.screen.ai.AiDetailScreen
 import com.ikhlas234.ruangpasar.ui.screen.collection.CollectionScreen
+import com.ikhlas234.ruangpasar.ui.screen.collection.SubTabKoleksi
 import com.ikhlas234.ruangpasar.ui.screen.explore.ExploreScreen
+import com.ikhlas234.ruangpasar.ui.screen.file.LocalFileViewerScreen
 import com.ikhlas234.ruangpasar.ui.screen.home.HomeScreen
 import com.ikhlas234.ruangpasar.ui.screen.journal.JournalDetailScreen
 import com.ikhlas234.ruangpasar.ui.screen.journal.JournalFormScreen
@@ -94,7 +98,8 @@ object Rute {
     const val REGISTER_INTEREST = "register_interest"
     const val HOME = "home"
     const val EXPLORE = "explore"
-    const val COLLECTION = "collection"
+    const val COLLECTION = "collection?tab={tab}"
+    const val FILE_VIEWER = "file_viewer/{name}"
     const val JOURNAL = "journal"
     const val PROFILE = "profile"
     const val NEWS_DETAIL = "news_detail/{id}"
@@ -111,6 +116,8 @@ object Rute {
         JenisKonten.BERITA -> "ai_assistant?newsId=${konten.id}&mode=$mode"
         JenisKonten.JURNAL -> "ai_assistant?journalId=${konten.id}&mode=$mode"
     }
+    fun koleksi(tab: SubTabKoleksi? = null) = if (tab == null) "collection" else "collection?tab=${tab.kode}"
+    fun bacaFile(nama: String) = "file_viewer/${Uri.encode(nama)}"
     fun detailRiwayat(id: Long) = "ai_detail/$id"
     fun formBerita(id: Long? = null) = if (id == null) "news_form" else "news_form?id=$id"
     fun formJurnal(id: Long? = null) = if (id == null) "journal_form" else "journal_form?id=$id"
@@ -159,14 +166,17 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
     val tanyaAlya: (KunciKonten?, ModeAlya) -> Unit = { konten, mode -> nav.navigate(Rute.alya(konten, mode)) { launchSingleTop = true } }
     val file: FileViewModel = viewModel(factory = PabrikViewModel)
     val eksporState by file.ekspor.collectAsStateWithLifecycle()
-    TampilkanPesan(eksporState.pesan, snackbar, file::pesanSudahTampil) {}
+    val bukaFile: (String) -> Unit = { nav.navigate(Rute.bacaFile(it)) { launchSingleTop = true } }
+    TampilkanPesan(eksporState.pesan, snackbar, file::pesanSudahTampil) { eksporState.fileBaru?.let(bukaFile) }
+    val daftarFile by file.daftar.collectAsStateWithLifecycle()
+    TampilkanPesan(daftarFile.pesan, snackbar, file::pesanDaftarSudahTampil) {}
     // 3.2.2: setelah menulis, detail konten baru dibuka; setelah mengedit, kembali ke detail yang sudah diperbarui.
     fun setelahDisimpan(edit: Boolean, pola: String, detail: String) {
         if (edit) nav.popBackStack() else nav.navigate(detail) { popUpTo(pola) { inclusive = true } }
     }
     val suaraTidakAda = { tampilkan(R.string.cari_suara_tidak_ada) }
     val bukaTab: (Tab) -> Unit = { tab ->
-        nav.navigate(tab.rute) {
+        nav.navigate(if (tab == Tab.KOLEKSI) Rute.koleksi() else tab.rute) {
             popUpTo(Rute.HOME) { saveState = true }
             launchSingleTop = true
             restoreState = true
@@ -271,7 +281,7 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                 TampilkanPesan(daftar.pesan, snackbar, jurnal::pesanSudahTampil, jurnal::cobaLagi)
                 JournalScreen(jurnal, admin, bukaJurnal, bookmark::ketuk, { nav.navigate(Rute.formJurnal()) }, tanyaAlya)
             }
-            composable(Rute.COLLECTION) {
+            composable(Rute.COLLECTION, listOf(navArgument("tab") { nullable = true })) { entri ->
                 val koleksi = viewModel<CollectionViewModel>(factory = PabrikViewModel)
                 val daftar by koleksi.daftar.collectAsStateWithLifecycle()
                 TampilkanPesan(daftar.pesan, snackbar, koleksi::pesanSudahTampil, koleksi::cobaLagi)
@@ -282,8 +292,12 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                     koleksi, bookmark::ketuk, bukaKonten, riwayat,
                     bukaRiwayat = { nav.navigate(Rute.detailRiwayat(it)) { launchSingleTop = true } },
                     ekspor = { file.mintaEkspor(it.dokumen(context)) },
+                    file = file,
+                    bukaFile = bukaFile,
+                    tabAwal = entri.arguments?.getString("tab"),
                 )
             }
+            composable(Rute.FILE_VIEWER) { LocalFileViewerScreen(viewModel(factory = PabrikViewModel)) { nav.popBackStack() } }
             composable(Rute.AI_ASSISTANT, listOf("newsId", "journalId", "mode").map { navArgument(it) { nullable = true } }) {
                 AiAssistantScreen(viewModel(factory = PabrikViewModel), { nav.popBackStack() }, { file.mintaEkspor(it.dokumen(context)) })
             }
@@ -350,7 +364,9 @@ private fun TampilkanPesan(pesan: PesanAuth?, snackbar: SnackbarHostState, seles
         if (pesan == null) return@LaunchedEffect
         val hasil = snackbar.showSnackbar(
             pesan.teks.baca(context),
-            actionLabel = if (pesan.bisaCobaLagi) context.getString(R.string.coba_lagi) else null,
+            actionLabel = (pesan.aksi ?: R.string.coba_lagi.takeIf { pesan.bisaCobaLagi })?.let(context::getString),
+            // 'Coba Lagi' tetap tampil sampai ditekan; pesan lain hilang sendiri.
+            duration = if (pesan.bisaCobaLagi) SnackbarDuration.Indefinite else if (pesan.aksi != null) SnackbarDuration.Long else SnackbarDuration.Short,
         )
         selesai()
         if (hasil == SnackbarResult.ActionPerformed) cobaLagi()

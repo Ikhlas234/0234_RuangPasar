@@ -250,6 +250,23 @@
     <string name="galat_ruang">Ruang penyimpanan kurang dari 5 MB. Ekspor dibatalkan.</string>
     <string name="galat_ekspor">File gagal dibuat. Silakan coba lagi.</string>
 
+    <!-- File Lokal (REQ-60 sampai REQ-62) -->
+    <string name="buka">Buka</string>
+    <string name="cari_file">Cari nama file</string>
+    <string name="file_keterangan">Tersimpan di perangkat · bisa dibuka tanpa internet</string>
+    <string name="file_kosong">Belum ada file. Tekan Ekspor pada jawaban Alya AI atau koleksi untuk membuatnya.</string>
+    <string name="file_tidak_cocok">Tidak ada file yang cocok</string>
+    <string name="menu_file">Menu file</string>
+    <string name="ganti_nama">Ganti Nama</string>
+    <string name="galat_nama_dipakai">Nama file sudah dipakai</string>
+    <string name="galat_ganti_nama">Nama file gagal diganti</string>
+    <string name="hapus_file_tanya">Hapus file ini?</string>
+    <string name="hapus_file_isi">%1$s akan dihapus dari perangkat dan tidak bisa dikembalikan.</string>
+    <string name="file_dihapus">File berhasil dihapus</string>
+    <string name="galat_hapus_file">File gagal dihapus</string>
+    <string name="file_rusak">File rusak atau tidak ditemukan</string>
+    <string name="halaman_pdf">Halaman %1$d dari %2$d</string>
+
     <!-- Waktu relatif (REQ-17) -->
     <string name="waktu_baru_saja">Baru saja</string>
     <string name="waktu_menit">%1$d mnt lalu</string>

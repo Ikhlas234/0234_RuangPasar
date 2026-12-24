@@ -19,6 +19,17 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
+// Satu file di exports/ (REQ-60)
+data class FileLokal(val nama: String, val ukuran: Long, val diubah: Long) {
+    val ekstensi get() = nama.substringAfterLast('.', "")
+}
+
+sealed interface HasilGanti {
+    data class Berhasil(val nama: String) : HasilGanti
+    data object SudahDipakai : HasilGanti
+    data object Gagal : HasilGanti
+}
+
 sealed interface HasilEkspor {
     data class Berhasil(val nama: String) : HasilEkspor
     data object RuangPenuh : HasilEkspor
@@ -46,9 +57,49 @@ class LocalFileRepository(context: Context) {
         }
     }
 
+    // REQ-60: terurut dari yang terbaru
+    suspend fun daftar(): List<FileLokal> = withContext(Dispatchers.IO) {
+        folder.listFiles().orEmpty()
+            .filter { f -> f.isFile && FormatEkspor.entries.any { it.ekstensi == f.extension } }
+            .map { FileLokal(it.name, it.length(), it.lastModified()) }
+            .sortedWith(compareByDescending<FileLokal> { it.diubah }.thenBy { it.nama })
+    }
+
+    // REQ-62: ekstensi tetap, dan nama tujuan harus belum dipakai.
+    suspend fun gantiNama(lama: String, namaBaru: String): HasilGanti = withContext(Dispatchers.IO) {
+        val asal = cari(lama)
+        if (asal == null || !NamaFile.valid(namaBaru)) return@withContext HasilGanti.Gagal
+        val tujuan = File(folder, "${namaBaru.trim()}.${asal.extension}")
+        when {
+            tujuan.name == asal.name -> HasilGanti.Berhasil(asal.name)
+            tujuan.exists() -> HasilGanti.SudahDipakai
+            asal.renameTo(tujuan) -> HasilGanti.Berhasil(tujuan.name)
+            else -> HasilGanti.Gagal
+        }
+    }
+
+    suspend fun hapus(nama: String): Boolean = withContext(Dispatchers.IO) { cari(nama)?.delete() ?: false }
+
+    // REQ-73: seluruh file ekspor ikut dihapus saat akun dihapus.
+    suspend fun hapusSemua() {
+        withContext(Dispatchers.IO) { folder.deleteRecursively() }
+    }
+
+    // REQ-61. Melempar IOException bila file hilang atau rusak.
+    suspend fun bacaTeks(nama: String): String = withContext(Dispatchers.IO) {
+        (cari(nama) ?: throw IOException("File tidak ada")).readText(Charsets.UTF_8)
+    }
+
+    suspend fun bukaPdf(nama: String): PembacaPdf = withContext(Dispatchers.IO) {
+        PembacaPdf(cari(nama) ?: throw IOException("File tidak ada"))
+    }
+
+    // Hanya file yang langsung berada di exports/. Nama seperti "../sesi" tidak pernah cocok.
+    private fun cari(nama: String): File? = folder.listFiles().orEmpty().find { it.isFile && it.name == nama }
+
     private fun teks(d: DokumenEkspor) = buildString {
         appendLine(d.judul)
-        appendLine("=".repeat(d.judul.length.coerceIn(3, 60)))
+        appendLine("=".repeat(d.judul.length.coerceIn(3, 30)))
         d.bagian.forEach { (judul, isi) -> append("\n$judul\n$isi\n") }
     }
 

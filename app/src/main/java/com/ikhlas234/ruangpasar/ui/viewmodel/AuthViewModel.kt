@@ -25,7 +25,8 @@ enum class FieldAkun { LOGIN_EMAIL, LOGIN_SANDI, NAMA, EMAIL, SANDI, KONFIRMASI,
 // LOGIN_BERSIH = Login dengan back stack dibersihkan (REQ-11, REQ-12)
 enum class TujuanAuth { LOGIN, LOGIN_BERSIH, REGISTER, PILIH_MINAT, BERANDA }
 
-data class PesanAuth(val teks: Teks, val bisaCobaLagi: Boolean = false)
+// aksi = label tombol Snackbar selain 'Coba Lagi'
+data class PesanAuth(val teks: Teks, val bisaCobaLagi: Boolean = false, @StringRes val aksi: Int? = null)
 
 data class AuthUiState(
     val loginEmail: String = "",

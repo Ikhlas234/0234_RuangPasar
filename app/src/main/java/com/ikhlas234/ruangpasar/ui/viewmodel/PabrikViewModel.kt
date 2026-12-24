@@ -32,6 +32,7 @@ val PabrikViewModel = viewModelFactory {
     initializer { HistoryViewModel(aplikasi().aiRepository) }
     initializer { AiDetailViewModel(idDariRute(), aplikasi().aiRepository) }
     initializer { FileViewModel(aplikasi().localFileRepository) }
+    initializer { FileViewerViewModel(createSavedStateHandle().get<String>("name").orEmpty(), aplikasi().localFileRepository) }
     initializer { JournalDetailViewModel(idDariRute(), aplikasi().journalRepository) }
 }
 

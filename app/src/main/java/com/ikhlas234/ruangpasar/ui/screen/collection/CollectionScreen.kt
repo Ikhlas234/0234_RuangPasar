@@ -57,11 +57,15 @@ import com.ikhlas234.ruangpasar.ui.theme.TeksAbuTerang
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.ui.viewmodel.CollectionViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.DetailKoleksiState
+import com.ikhlas234.ruangpasar.ui.viewmodel.FileViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.HistoryViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.SaringanKoleksi
 import com.ikhlas234.ruangpasar.util.Waktu
 
-// Layar 10 mockup USER, rute collection (REQ-38). File Lokal dibuat pada tahap berikutnya.
+// Isi parameter collection?tab= (Tabel 4.1)
+enum class SubTabKoleksi(val kode: String) { TERSIMPAN("tersimpan"), RIWAYAT_AI("riwayat_ai"), FILE_LOKAL("file_lokal") }
+
+// Layar 10 dan 11 mockup USER, rute collection?tab= (REQ-38)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CollectionScreen(
@@ -71,8 +75,11 @@ fun CollectionScreen(
     riwayat: HistoryViewModel,
     bukaRiwayat: (Long) -> Unit,
     ekspor: (KoleksiDto) -> Unit,
+    file: FileViewModel,
+    bukaFile: (String) -> Unit,
+    tabAwal: String?,
 ) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable(tabAwal) { mutableIntStateOf(SubTabKoleksi.entries.indexOfFirst { it.kode == tabAwal }.coerceAtLeast(0)) }
     val detail by vm.detail.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
@@ -96,7 +103,7 @@ fun CollectionScreen(
         when (tab) {
             0 -> TabTersimpan(vm, tekanBookmark)
             1 -> TabRiwayat(riwayat, bukaRiwayat)
-            else -> Text(stringResource(R.string.menyusul), color = TeksRedup, modifier = Modifier.padding(16.dp))
+            else -> TabFileLokal(file, bukaFile)
         }
     }
 

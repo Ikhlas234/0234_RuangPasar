@@ -37,3 +37,10 @@ object NamaFile {
         return generateSequence(1) { it + 1 }.map { "$dasar ($it).$ekstensi" }.first { !sudahAda(it) }
     }
 }
+
+// REQ-60: '48 KB', '1,2 MB'
+fun ukuranFile(byte: Long): String = when {
+    byte < 1024 -> "$byte B"
+    byte < 1024 * 1024 -> "${(byte + 512) / 1024} KB"
+    else -> String.format(java.util.Locale.forLanguageTag("id-ID"), "%.1f MB", byte / (1024.0 * 1024.0))
+}
