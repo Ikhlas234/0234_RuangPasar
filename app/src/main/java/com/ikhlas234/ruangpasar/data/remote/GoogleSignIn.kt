@@ -8,24 +8,20 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.ikhlas234.ruangpasar.BuildConfig
 import com.ikhlas234.ruangpasar.R
 
-// REQ-8: Masuk/Daftar dengan Google melalui Credential Manager.
+// REQ-8 dan SRS 4.3 C: Masuk/Daftar dengan Google melalui Credential Manager (GetSignInWithGoogleOption).
 // Hasilnya Google ID token dengan audience = Web Client ID, lalu dikirim ke POST /api/auth/google.
 object GoogleSignIn {
 
     class GagalGoogle(@StringRes val pesan: Int) : Exception()
 
     suspend fun ambilIdToken(context: Context): String {
-        val opsi = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(false) // tampilkan semua akun Google di perangkat
-            .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
-            .setAutoSelectEnabled(false)
-            .build()
+        val opsi = GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID).build()
         val permintaan = GetCredentialRequest.Builder().addCredentialOption(opsi).build()
 
         val kredensial = try {

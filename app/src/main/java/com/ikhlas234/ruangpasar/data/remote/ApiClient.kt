@@ -150,11 +150,19 @@ class ApiClient(simpanan: SimpananToken) {
         rantai.proceed(if (token == null) permintaan else permintaan.denganToken(token))
     }
 
+    // SRS 4.4: batas waktu 15 detik untuk endpoint umum.
     private val okHttpDasar = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        // Lebih lama dari batas 30 detik Alya AI di server, supaya balasan 503 sempat diterima (REQ-49).
-        .readTimeout(40, TimeUnit.SECONDS)
+        .readTimeout(15, TimeUnit.SECONDS)
         .build()
+
+    // SRS 4.4: khusus pertanyaan ke Alya AI 35 detik. Server memutus panggilan Claude pada 30 detik,
+    // jadi balasan 503 masih sempat diterima (REQ-49).
+    private val waktuTungguAlya = Interceptor { rantai ->
+        val permintaan = rantai.request()
+        val tanyaAlya = permintaan.method == "POST" && permintaan.url.encodedPath.endsWith("/ai/discussions")
+        (if (tanyaAlya) rantai.withReadTimeout(35, TimeUnit.SECONDS) else rantai).proceed(permintaan)
+    }
 
     // Pembaruan token memakai klien tanpa Authenticator supaya tidak memanggil dirinya sendiri.
     private val authTanpaToken = retrofit(okHttpDasar).create(AuthApi::class.java)
@@ -173,7 +181,11 @@ class ApiClient(simpanan: SimpananToken) {
     }
 
     private val utama = retrofit(
-        okHttpDasar.newBuilder().addInterceptor(penyisipToken).authenticator(pembaruOtomatis).build()
+        okHttpDasar.newBuilder()
+            .addInterceptor(waktuTungguAlya)
+            .addInterceptor(penyisipToken)
+            .authenticator(pembaruOtomatis)
+            .build()
     )
     val auth: AuthApi = utama.create(AuthApi::class.java)
     val news: NewsApi = utama.create(NewsApi::class.java)
