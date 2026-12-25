@@ -34,11 +34,8 @@ interface NewsRepository {
     // REQ-68: berita sesuai minat yang terbit sejak pengecekan terakhir. Dipanggil berkala oleh WorkManager.
     suspend fun periksaBeritaBaru(): List<BeritaDto>
 
-    // id berita yang baru dihapus ADMIN, supaya daftar yang sedang terbuka ikut diperbarui.
-    val dihapus: SharedFlow<Long>
-
-    // Berita yang baru ditulis atau diedit ADMIN.
-    val disimpan: SharedFlow<BeritaDto>
+    // Perubahan yang dibuat ADMIN di perangkat ini, supaya daftar yang sedang terbuka ikut diperbarui.
+    val perubahan: SharedFlow<Perubahan<BeritaDto>>
 
     suspend fun dashboard(): Hasil<DashboardDto>
 
@@ -90,13 +87,16 @@ class NewsRepositoryImpl(
         return hasil.data
     }
 
-    private val _dihapus = MutableSharedFlow<Long>(extraBufferCapacity = 8)
-    override val dihapus = _dihapus.asSharedFlow()
-    private val _disimpan = MutableSharedFlow<BeritaDto>(extraBufferCapacity = 8)
-    override val disimpan = _disimpan.asSharedFlow()
+    private val _perubahan = MutableSharedFlow<Perubahan<BeritaDto>>(extraBufferCapacity = 8)
+    override val perubahan = _perubahan.asSharedFlow()
 
     override suspend fun simpan(id: Long?, form: BeritaForm) = panggil { if (id == null) api.buat(form) else api.ubah(id, form) }
-        .also { if (it is Hasil.Berhasil) { catat(listOf(it.data)); _disimpan.tryEmit(it.data) } }
+        .also {
+            if (it is Hasil.Berhasil) {
+                catat(listOf(it.data))
+                _perubahan.tryEmit(Perubahan.Disimpan(it.data.idNews, it.data, baru = id == null))
+            }
+        }
 
     override suspend fun halaman(q: String, kategori: String?, urutan: UrutanBerita, halaman: Int, batas: Int) =
         panggilHalaman { api.daftar(q = q.ifBlank { null }, category = kategori, sort = urutan.kode, page = halaman, limit = batas) }
@@ -106,7 +106,7 @@ class NewsRepositoryImpl(
         .also { if (it is Hasil.Berhasil) catat(listOf(it.data)) }
 
     override suspend fun hapus(id: Long) = panggilPesan { api.hapus(id) }
-        .also { if (it is Hasil.Berhasil) _dihapus.tryEmit(id) }
+        .also { if (it is Hasil.Berhasil) _perubahan.tryEmit(Perubahan.Dihapus(id)) }
 
     override suspend fun dashboard() = panggil { api.dashboard() }
         .also { if (it is Hasil.Berhasil) catat(it.data.latestNews) }

@@ -7,6 +7,7 @@ import com.ikhlas234.ruangpasar.data.repository.Hasil
 import com.ikhlas234.ruangpasar.data.repository.JournalRepository
 import com.ikhlas234.ruangpasar.data.repository.JenisKonten
 import com.ikhlas234.ruangpasar.data.repository.KunciKonten
+import com.ikhlas234.ruangpasar.data.repository.Perubahan
 import com.ikhlas234.ruangpasar.data.repository.StatusBookmark
 import com.ikhlas234.ruangpasar.util.Teks
 import com.ikhlas234.ruangpasar.util.ValidasiKonten
@@ -36,8 +37,7 @@ class FormDanBookmarkTest {
 
     private inner class Repo(var hasil: Hasil<JurnalDto> = Hasil.Berhasil(lama)) : JournalRepository {
         val kiriman = mutableListOf<Pair<Long?, JurnalForm>>()
-        override val dihapus = MutableSharedFlow<Long>()
-        override val disimpan = MutableSharedFlow<JurnalDto>()
+        override val perubahan = MutableSharedFlow<Perubahan<JurnalDto>>()
         override suspend fun halaman(q: String, kategori: String?, halaman: Int, batas: Int) = Hasil.Berhasil(Halaman(listOf(lama), 1))
         override suspend fun detail(id: Long) = Hasil.Berhasil(lama)
         override suspend fun simpan(id: Long?, form: JurnalForm) = hasil.also { kiriman += id to form }

@@ -6,8 +6,7 @@ import com.ikhlas234.ruangpasar.data.remote.KoleksiDto
 import com.ikhlas234.ruangpasar.data.repository.BookmarkRepository
 import com.ikhlas234.ruangpasar.data.repository.Hasil
 import com.ikhlas234.ruangpasar.data.repository.JenisKonten
-import com.ikhlas234.ruangpasar.data.repository.JournalRepository
-import com.ikhlas234.ruangpasar.data.repository.NewsRepository
+import com.ikhlas234.ruangpasar.data.repository.RealtimeRepository
 import com.ikhlas234.ruangpasar.util.Teks
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,8 +30,7 @@ data class DetailKoleksiState(
 // Koleksi - Tersimpan (REQ-38 sampai REQ-43)
 class CollectionViewModel(
     private val bookmarks: BookmarkRepository,
-    news: NewsRepository,
-    journals: JournalRepository,
+    realtime: RealtimeRepository,
 ) : DaftarKontenViewModel<KoleksiDto>(bookmarks.dihapus) {
 
     private val _saringan = MutableStateFlow(SaringanKoleksi())
@@ -43,8 +41,9 @@ class CollectionViewModel(
 
     init {
         muatUlang()
-        // Bookmark baru, catatan berubah, atau konten asal dihapus ADMIN (bookmark ikut terhapus, CASCADE).
-        viewModelScope.launch { merge(bookmarks.berubah, news.dihapus, journals.dihapus).collect { segarkan() } }
+        viewModelScope.launch { bookmarks.berubah.collect { segarkan() } }
+        // Konten asal dihapus ADMIN: bookmark ikut terhapus di server (CASCADE).
+        viewModelScope.launch { merge(realtime.berita, realtime.jurnal).yangDihapus().collect { muatDiam() } }
         viewModelScope.launch { bookmarks.dihapus.collect { id -> if (_detail.value?.koleksi?.idBookmark == id) tutupDetail() } }
     }
 

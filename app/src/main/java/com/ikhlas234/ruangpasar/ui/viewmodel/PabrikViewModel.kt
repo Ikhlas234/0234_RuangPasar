@@ -15,15 +15,16 @@ import com.ikhlas234.ruangpasar.data.repository.ModeAlya
 // SRS 5.4: ViewModel menerima Repository melalui konstruktor.
 val PabrikViewModel = viewModelFactory {
     initializer { AuthViewModel(aplikasi().authRepository) }
-    initializer { HomeViewModel(aplikasi().newsRepository, aplikasi().authRepository, aplikasi().profileRepository.diubah) }
-    initializer { ExploreViewModel(aplikasi().newsRepository) }
-    initializer { NotificationViewModel(aplikasi().newsRepository) }
-    initializer { JournalViewModel(aplikasi().journalRepository) }
-    initializer { NewsDetailViewModel(idDariRute(), aplikasi().newsRepository) }
+    initializer { with(aplikasi()) { HomeViewModel(newsRepository, authRepository, profileRepository, realtimeRepository) } }
+    initializer { with(aplikasi()) { ExploreViewModel(newsRepository, realtimeRepository) } }
+    initializer { with(aplikasi()) { NotificationViewModel(newsRepository, realtimeRepository) } }
+    initializer { with(aplikasi()) { JournalViewModel(journalRepository, realtimeRepository) } }
+    initializer { with(aplikasi()) { RealtimeViewModel(realtimeRepository, authRepository.pengguna) } }
+    initializer { NewsDetailViewModel(idDariRute(), aplikasi().newsRepository, aplikasi().realtimeRepository) }
     initializer { NewsFormViewModel(idDariRute().takeIf { it > 0 }, aplikasi().newsRepository) }
     initializer { JournalFormViewModel(idDariRute().takeIf { it > 0 }, aplikasi().journalRepository) }
     initializer { with(aplikasi()) { BookmarkViewModel(bookmarkRepository, newsRepository, journalRepository) } }
-    initializer { with(aplikasi()) { CollectionViewModel(bookmarkRepository, newsRepository, journalRepository) } }
+    initializer { with(aplikasi()) { CollectionViewModel(bookmarkRepository, realtimeRepository) } }
     initializer {
         val rute = createSavedStateHandle()
         val berita = rute.get<String>("newsId")?.toLongOrNull()?.let { KunciKonten(JenisKonten.BERITA, it) }
@@ -41,7 +42,7 @@ val PabrikViewModel = viewModelFactory {
     initializer { LockViewModel(aplikasi().settingsRepository, aplikasi().authRepository.pengguna) }
     initializer { SettingsViewModel(aplikasi().settingsRepository, aplikasi().authRepository.pengguna) }
     initializer { HelpViewModel(aplikasi().helpRepository, aplikasi().settingsRepository.bahasa) }
-    initializer { JournalDetailViewModel(idDariRute(), aplikasi().journalRepository) }
+    initializer { JournalDetailViewModel(idDariRute(), aplikasi().journalRepository, aplikasi().realtimeRepository) }
 }
 
 // news_detail/{id}, journal_detail/{id}, news_form?id=, dan journal_form?id= (Tabel 4.1)

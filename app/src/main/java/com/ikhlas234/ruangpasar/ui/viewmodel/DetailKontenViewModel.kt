@@ -5,9 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.remote.BeritaDto
 import com.ikhlas234.ruangpasar.data.remote.JurnalDto
+import com.ikhlas234.ruangpasar.data.remote.gabungDengan
 import com.ikhlas234.ruangpasar.data.repository.Hasil
 import com.ikhlas234.ruangpasar.data.repository.JournalRepository
 import com.ikhlas234.ruangpasar.data.repository.NewsRepository
+import com.ikhlas234.ruangpasar.data.repository.Perubahan
+import com.ikhlas234.ruangpasar.data.repository.RealtimeRepository
 import com.ikhlas234.ruangpasar.util.Teks
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +25,7 @@ data class DetailUiState<T>(
     val memuat: Boolean = true,
     val tidakAda: Boolean = false,
     val menghapus: Boolean = false,
-    // Terisi setelah ADMIN menghapus: pesan Snackbar lalu kembali ke daftar (3.2.2).
+    // Terisi setelah kontennya dihapus: pesan Snackbar lalu kembali ke daftar (3.2.2, REQ-78).
     val selesaiDihapus: Teks? = null,
     val pesan: PesanAuth? = null,
 )
@@ -31,8 +34,10 @@ data class DetailUiState<T>(
 abstract class DetailKontenViewModel<T>(
     private val ambil: suspend () -> Hasil<T>,
     private val hapusDiServer: suspend () -> Hasil<String>,
-    // Konten ini setelah diedit ADMIN, supaya detail langsung menampilkan isi baru.
-    diedit: Flow<T>,
+    private val gabung: (lama: T, baru: T) -> T,
+    // Perubahan pada konten ini saja
+    perubahan: Flow<Perubahan<T>>,
+    muatUlang: Flow<Unit>,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DetailUiState<T>())
@@ -40,7 +45,35 @@ abstract class DetailKontenViewModel<T>(
 
     init {
         muat()
-        viewModelScope.launch { diedit.collect { baru -> _state.update { it.copy(isi = baru) } } }
+        // REQ-78: disunting ADMIN, isinya langsung berganti; dihapus, layar ditutup dengan pesan.
+        viewModelScope.launch {
+            perubahan.collect { p ->
+                when (p) {
+                    is Perubahan.Disimpan -> _state.update { s -> s.copy(isi = s.isi?.let { gabung(it, p.isi) }) }
+                    is Perubahan.Dihapus -> dihapusAdmin()
+                }
+            }
+        }
+        viewModelScope.launch { muatUlang.collect { muatDiam() } }
+    }
+
+    // Tidak berlaku bila penghapusannya dilakukan dari layar ini sendiri, karena pesannya dari server.
+    private fun dihapusAdmin() = _state.update {
+        if (it.menghapus || it.selesaiDihapus != null) it else it.copy(selesaiDihapus = Teks.Sumber(R.string.konten_dihapus))
+    }
+
+    // Setelah WebSocket sempat terputus: perubahan yang terlewat diambil lewat REST API.
+    private suspend fun muatDiam() {
+        val s = _state.value
+        if (s.isi == null) {
+            if (!s.memuat && !s.tidakAda) muat()
+            return
+        }
+        when (val hasil = ambil()) {
+            is Hasil.Berhasil -> _state.update { it.copy(isi = hasil.data) }
+            is Hasil.Gagal -> if (hasil.kode == 404) dihapusAdmin()
+            Hasil.TidakTerhubung -> Unit
+        }
     }
 
     fun muat() {
@@ -80,8 +113,10 @@ abstract class DetailKontenViewModel<T>(
     }
 }
 
-class NewsDetailViewModel(id: Long, news: NewsRepository) :
-    DetailKontenViewModel<BeritaDto>({ news.detail(id) }, { news.hapus(id) }, news.disimpan.filter { it.idNews == id })
+class NewsDetailViewModel(id: Long, news: NewsRepository, realtime: RealtimeRepository) : DetailKontenViewModel<BeritaDto>(
+    { news.detail(id) }, { news.hapus(id) }, { lama, baru -> baru.gabungDengan(lama) }, realtime.berita.filter { it.id == id }, realtime.muatUlang,
+)
 
-class JournalDetailViewModel(id: Long, journals: JournalRepository) :
-    DetailKontenViewModel<JurnalDto>({ journals.detail(id) }, { journals.hapus(id) }, journals.disimpan.filter { it.idJournal == id })
+class JournalDetailViewModel(id: Long, journals: JournalRepository, realtime: RealtimeRepository) : DetailKontenViewModel<JurnalDto>(
+    { journals.detail(id) }, { journals.hapus(id) }, { lama, baru -> baru.gabungDengan(lama) }, realtime.jurnal.filter { it.id == id }, realtime.muatUlang,
+)

@@ -5,17 +5,19 @@ import com.ikhlas234.ruangpasar.data.remote.Halaman
 import com.ikhlas234.ruangpasar.data.repository.Hasil
 import com.ikhlas234.ruangpasar.data.repository.MAKS_RIWAYAT
 import com.ikhlas234.ruangpasar.data.repository.NewsRepository
+import com.ikhlas234.ruangpasar.data.repository.RealtimeRepository
 import com.ikhlas234.ruangpasar.data.repository.UMUR_RIWAYAT
 import com.ikhlas234.ruangpasar.data.repository.batasWaktu
+import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import java.time.Instant
 
 // Riwayat Notifikasi, rute notifications (REQ-69). Dihitung dari berita di server, jadi tetap terisi
 // walaupun Alert Berita dimatikan.
-class NotificationViewModel(private val news: NewsRepository) : DaftarKontenViewModel<BeritaDto>(news.dihapus) {
+class NotificationViewModel(private val news: NewsRepository, realtime: RealtimeRepository) :
+    DaftarKontenViewModel<BeritaDto>(realtime.berita.yangDihapus()) {
 
     // Berita yang terbit setelah waktu ini berlabel 'Baru'. Nilainya tetap selama layar terbuka,
     // walaupun waktu terakhir dilihat yang tersimpan sudah diperbarui.

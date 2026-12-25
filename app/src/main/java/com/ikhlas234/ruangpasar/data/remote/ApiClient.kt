@@ -1,6 +1,7 @@
 package com.ikhlas234.ruangpasar.data.remote
 
 import com.ikhlas234.ruangpasar.BuildConfig
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -9,6 +10,8 @@ import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -20,7 +23,6 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
-import java.util.concurrent.TimeUnit
 
 // Endpoint autentikasi dan profil (Tabel 4.2). Endpoint lain ditambahkan per fitur.
 interface AuthApi {
@@ -180,13 +182,21 @@ class ApiClient(simpanan: SimpananToken) {
         }
     }
 
-    private val utama = retrofit(
-        okHttpDasar.newBuilder()
-            .addInterceptor(waktuTungguAlya)
-            .addInterceptor(penyisipToken)
-            .authenticator(pembaruOtomatis)
-            .build()
-    )
+    private val klienUtama = okHttpDasar.newBuilder()
+        .addInterceptor(waktuTungguAlya)
+        .addInterceptor(penyisipToken)
+        .authenticator(pembaruOtomatis)
+        .build()
+    private val utama = retrofit(klienUtama)
+
+    // REQ-75, REQ-77: WebSocket /ws memakai klien yang sama, jadi header Authorization ikut terpasang dan
+    // penolakan 401 saat handshake memperbarui token lebih dulu (REQ-79). Ping dari aplikasi dipakai untuk
+    // mengetahui koneksi yang mati tanpa kabar, misalnya saat Wi-Fi hilang.
+    private val klienRealtime = klienUtama.newBuilder().pingInterval(30, TimeUnit.SECONDS).build()
+
+    fun bukaRealtime(pendengar: WebSocketListener): WebSocket =
+        klienRealtime.newWebSocket(Request.Builder().url(BuildConfig.BASE_URL.removeSuffix("api/") + "ws").build(), pendengar)
+
     val auth: AuthApi = utama.create(AuthApi::class.java)
     val news: NewsApi = utama.create(NewsApi::class.java)
     val journals: JournalApi = utama.create(JournalApi::class.java)

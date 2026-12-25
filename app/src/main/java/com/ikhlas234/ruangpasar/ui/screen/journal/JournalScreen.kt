@@ -201,7 +201,7 @@ private fun KartuJurnal(j: JurnalDto, buka: () -> Unit, tekanBookmark: (KunciKon
         )
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "${j.penulis.orEmpty()} • ${Waktu.tanggal(j.createdAt)}",
+                listOfNotNull(j.penulis, Waktu.tanggal(j.createdAt)).joinToString(" • "),
                 fontSize = 12.sp,
                 color = TeksRedup,
                 maxLines = 1,

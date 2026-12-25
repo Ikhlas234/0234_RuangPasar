@@ -6,6 +6,7 @@ import com.ikhlas234.ruangpasar.data.remote.DashboardDto
 import com.ikhlas234.ruangpasar.data.remote.Halaman
 import com.ikhlas234.ruangpasar.data.repository.Hasil
 import com.ikhlas234.ruangpasar.data.repository.NewsRepository
+import com.ikhlas234.ruangpasar.data.repository.Perubahan
 import com.ikhlas234.ruangpasar.data.repository.UrutanBerita
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,8 +22,7 @@ class BeritaTiruan(var semua: List<BeritaDto> = emptyList(), private val minat: 
     override val notifikasiDilihat = MutableStateFlow<Long?>(null)
     override suspend fun tandaiDilihat(waktu: Long) { notifikasiDilihat.value = waktu }
     override suspend fun periksaBeritaBaru() = emptyList<BeritaDto>()
-    override val dihapus = MutableSharedFlow<Long>(extraBufferCapacity = 8)
-    override val disimpan = MutableSharedFlow<BeritaDto>(extraBufferCapacity = 8)
+    override val perubahan = MutableSharedFlow<Perubahan<BeritaDto>>(extraBufferCapacity = 8)
 
     private fun cocok(kategori: String?, untukmu: Boolean, sejak: Instant?) = semua
         .filter { (kategori == null || it.category == kategori) && (!untukmu || it.category in minat) && (sejak == null || Instant.parse(it.createdAt) > sejak) }
@@ -37,9 +37,9 @@ class BeritaTiruan(var semua: List<BeritaDto> = emptyList(), private val minat: 
     override suspend fun daftar(q: String, kategori: String?, urutan: UrutanBerita, untukmu: Boolean, sejak: Instant?, batas: Int) =
         jawab("daftar") { cocok(kategori, untukmu, sejak).take(batas) }
     override suspend fun halaman(q: String, kategori: String?, urutan: UrutanBerita, halaman: Int, batas: Int) =
-        jawab("halaman $halaman") { cocok(kategori, false, null).let { Halaman(it.drop((halaman - 1) * batas).take(batas), it.size) } }
+        jawab("halaman $halaman") { cocok(kategori, false, null).let { d -> if (urutan == UrutanBerita.TERLAMA) d.reversed() else d }.let { Halaman(it.drop((halaman - 1) * batas).take(batas), it.size) } }
     override suspend fun detail(id: Long): Hasil<BeritaDto> =
         if (jaringanMati) Hasil.TidakTerhubung else semua.find { it.idNews == id }?.let { Hasil.Berhasil(it) } ?: Hasil.Gagal(404, "Berita tidak ditemukan")
     override suspend fun simpan(id: Long?, form: BeritaForm): Hasil<BeritaDto> = Hasil.TidakTerhubung
-    override suspend fun hapus(id: Long): Hasil<String> = Hasil.Berhasil("Berita berhasil dihapus")
+    override suspend fun hapus(id: Long): Hasil<String> = Hasil.Berhasil("Berita berhasil dihapus").also { perubahan.tryEmit(Perubahan.Dihapus(id)) }
 }

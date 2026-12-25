@@ -30,7 +30,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -92,6 +95,7 @@ import com.ikhlas234.ruangpasar.ui.viewmodel.NotificationViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.PabrikViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.PesanAuth
 import com.ikhlas234.ruangpasar.ui.viewmodel.ProfileViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.RealtimeViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.SecurityViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.SettingsViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.TujuanAuth
@@ -225,6 +229,11 @@ fun RuangPasarNavHost(
         vm.tujuanDicapai()
     }
     TampilkanPesan(state.pesan, snackbar, vm::pesanSudahTampil, vm::cobaLagi)
+
+    // REQ-77: WebSocket tersambung selama aplikasi di foreground.
+    val realtime: RealtimeViewModel = viewModel(factory = PabrikViewModel)
+    val pemilik = LocalLifecycleOwner.current
+    LaunchedEffect(pemilik) { pemilik.repeatOnLifecycle(Lifecycle.State.STARTED) { realtime.jalankan() } }
 
     // REQ-68: riwayat dibuka setelah sesi selesai diperiksa dan pindah layarnya selesai. Tanpa itu, layar yang
     // dipulihkan Android setelah aplikasi dimatikan akan ditimpa lagi oleh Beranda.
@@ -424,7 +433,7 @@ fun RuangPasarNavHost(
     }
 }
 
-// 3.2.2: setelah dihapus, kembali ke daftar lalu tampilkan Snackbar. lingkup berasal dari RuangPasarNavHost,
+// 3.2.2, REQ-78: setelah dihapus, kembali ke daftar lalu tampilkan Snackbar. lingkup berasal dari RuangPasarNavHost,
 // karena lingkup milik layar detail ikut berhenti begitu layarnya ditutup.
 @Composable
 private fun SetelahDihapus(pesan: Teks?, snackbar: SnackbarHostState, lingkup: CoroutineScope, kembali: () -> Unit) {

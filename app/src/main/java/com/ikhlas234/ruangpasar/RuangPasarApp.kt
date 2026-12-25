@@ -18,6 +18,8 @@ import com.ikhlas234.ruangpasar.data.repository.NewsRepository
 import com.ikhlas234.ruangpasar.data.repository.NewsRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.ProfileRepository
 import com.ikhlas234.ruangpasar.data.repository.ProfileRepositoryImpl
+import com.ikhlas234.ruangpasar.data.repository.RealtimeRepository
+import com.ikhlas234.ruangpasar.data.repository.RealtimeRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.SettingsRepository
 import com.ikhlas234.ruangpasar.data.repository.SettingsRepositoryImpl
 import com.ikhlas234.ruangpasar.data.repository.StatusBookmark
@@ -36,4 +38,5 @@ class RuangPasarApp : Application() {
     val helpRepository: HelpRepository by lazy { HelpRepositoryImpl(this) }
     val settingsRepository: SettingsRepository by lazy { SettingsRepositoryImpl(this, sesi) }
     val newsRepository: NewsRepository by lazy { NewsRepositoryImpl(api.news, sesi, statusBookmark) }
+    val realtimeRepository: RealtimeRepository by lazy { RealtimeRepositoryImpl(api::bukaRealtime, newsRepository, journalRepository) }
 }

@@ -76,7 +76,7 @@ class AlertDanNotifikasiTest {
         val terbaru = Instant.now().minusSeconds(60).toString()
         val news = BeritaTiruan(listOf(berita(1, terbit = terbaru), berita(2, terbit = Instant.now().minusSeconds(7200).toString()), berita(3, "REGULASI", terbit = terbaru), berita(4, terbit = "2026-01-01T00:00:00Z")))
         news.notifikasiDilihat.value = Instant.now().minusSeconds(3600).toEpochMilli()
-        val vm = NotificationViewModel(news)
+        val vm = NotificationViewModel(news, RealtimeTiruan())
         assertEquals(listOf(1L, 2L), vm.daftar.value.isi.map { it.idNews }) // sesuai minat, 7 hari terakhir
         fun baru() = vm.daftar.value.isi.filter { Waktu.milidetik(it.createdAt) > vm.batasBaru.value!! }.map { it.idNews }
         assertEquals(listOf(1L), baru())

@@ -5,9 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.local.PenggunaSesi
 import com.ikhlas234.ruangpasar.data.remote.BeritaDto
+import com.ikhlas234.ruangpasar.data.remote.gabungDengan
 import com.ikhlas234.ruangpasar.data.repository.AuthRepository
 import com.ikhlas234.ruangpasar.data.repository.Hasil
 import com.ikhlas234.ruangpasar.data.repository.NewsRepository
+import com.ikhlas234.ruangpasar.data.repository.Perubahan
+import com.ikhlas234.ruangpasar.data.repository.ProfileRepository
+import com.ikhlas234.ruangpasar.data.repository.RealtimeRepository
 import com.ikhlas234.ruangpasar.data.repository.UMUR_RIWAYAT
 import com.ikhlas234.ruangpasar.data.repository.UrutanBerita
 import com.ikhlas234.ruangpasar.util.KategoriBerita
@@ -16,14 +20,12 @@ import java.time.Instant
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -37,6 +39,9 @@ data class SaringanBeranda(
 ) {
     // Tanpa saringan apa pun, daftarnya sama dengan latest_news dari dashboard.
     val kosong get() = q.isBlank() && !untukmu && kategori == null && urutan == UrutanBerita.TERBARU
+
+    // REQ-16: bagian ini berisi 5 berita. Hasil pencarian ditampilkan sampai 20.
+    val batas get() = if (q.isBlank()) 5 else 20
 }
 
 data class HomeUiState(
@@ -51,8 +56,13 @@ data class HomeUiState(
     val pesan: PesanAuth? = null,
 )
 
-// Beranda (SRS 3.2, REQ-14 sampai REQ-17, REQ-25, REQ-26)
-class HomeViewModel(private val news: NewsRepository, auth: AuthRepository, profilDiubah: Flow<Unit>) : ViewModel() {
+// Beranda (SRS 3.2, REQ-14 sampai REQ-17, REQ-25, REQ-26, REQ-78)
+class HomeViewModel(
+    private val news: NewsRepository,
+    auth: AuthRepository,
+    private val profile: ProfileRepository,
+    realtime: RealtimeRepository,
+) : ViewModel() {
 
     val pengguna: StateFlow<PenggunaSesi?> =
         auth.pengguna.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -64,13 +74,47 @@ class HomeViewModel(private val news: NewsRepository, auth: AuthRepository, prof
 
     init {
         muat()
-        viewModelScope.launch { merge(news.disimpan, profilDiubah).collect { segarkan() } }
+        viewModelScope.launch { profile.diubah.collect { segarkan() } }
+        // Kategori minat dipakai untuk mencocokkan berita baru dengan chip Untukmu dan lonceng.
+        viewModelScope.launch { if (profile.profil.first() == null) profile.muat() }
         // REQ-69: titik hijau hilang begitu riwayat Notifikasi dibuka.
         viewModelScope.launch { news.notifikasiDilihat.drop(1).collect { _state.update { it.copy(adaBeritaBaru = false) } } }
-        viewModelScope.launch {
-            news.dihapus.collect { id -> _state.update { s -> s.copy(berita = s.berita.filterNot { it.idNews == id }) } }
-        }
+        viewModelScope.launch { realtime.berita.collect(::terapkan) }
+        viewModelScope.launch { realtime.jurnal.collect { muatDiam() } }
+        viewModelScope.launch { realtime.muatUlang.collect { muatDiam() } }
     }
+
+    // REQ-78: event langsung diterapkan ke daftar dan lonceng. Setelah itu jumlah hari ini dan daftar
+    // dicocokkan dengan server tanpa shimmer, misalnya untuk mengisi tempat berita yang dihapus.
+    private suspend fun terapkan(p: Perubahan<BeritaDto>) {
+        val minat = profile.profil.first()?.interests.orEmpty()
+        _state.update { s ->
+            val lama = s.berita.find { it.idNews == p.id }
+            when {
+                s.memuat -> s
+                p is Perubahan.Dihapus -> s.copy(berita = s.berita.filterNot { it.idNews == p.id })
+                p is Perubahan.Disimpan -> {
+                    val isi = if (lama == null) p.isi else p.isi.gabungDengan(lama)
+                    val cocok = s.saringan.cocok(isi, minat, baru = lama == null)
+                    s.copy(
+                        berita = when {
+                            lama != null && cocok -> s.berita.map { if (it.idNews == p.id) isi else it }
+                            lama != null -> s.berita - lama
+                            p.baru && cocok && s.saringan.urutan == UrutanBerita.TERBARU -> (listOf(isi) + s.berita).take(s.saringan.batas)
+                            else -> s.berita
+                        },
+                        adaBeritaBaru = s.adaBeritaBaru || (p.baru && isi.category in minat),
+                    )
+                }
+                else -> s
+            }
+        }
+        muatDiam()
+    }
+
+    private fun SaringanBeranda.cocok(b: BeritaDto, minat: List<String>, baru: Boolean) =
+        (!untukmu || b.category in minat) && (kategori == null || kategori.name == b.category) &&
+            (!baru || cocokKata(q, b.title, b.summary, b.content))
 
     // Skenario Read & Search: request dikirim setelah berhenti mengetik 300 ms.
     fun cari(q: String) {
@@ -98,12 +142,18 @@ class HomeViewModel(private val news: NewsRepository, auth: AuthRepository, prof
         muat()
     }
 
+    // REQ-79: memuat ulang tanpa shimmer dan tanpa pesan galat. Ditunda sebentar supaya beberapa event
+    // yang datang berurutan cukup dilayani satu kali.
+    private fun muatDiam() {
+        if (!_state.value.memuat && !_state.value.menyegarkan) muat(tunda = 300, diam = true)
+    }
+
     // Permintaan lama dibatalkan supaya hasilnya tidak menimpa hasil yang lebih baru.
-    private fun muat(tunda: Long = 0, segarkan: Boolean = false) {
+    private fun muat(tunda: Long = 0, segarkan: Boolean = false, diam: Boolean = false) {
         pekerjaan?.cancel()
         pekerjaan = viewModelScope.launch {
             delay(tunda)
-            _state.update { it.copy(memuat = !segarkan, menyegarkan = segarkan, gagalMemuat = false, pesan = null) }
+            if (!diam) _state.update { it.copy(memuat = !segarkan, menyegarkan = segarkan, gagalMemuat = false, pesan = null) }
             val s = _state.value.saringan
             val ringkasanTunda = async { news.dashboard() }
             val daftarTunda = async { if (s.kosong) null else ambilDaftar(s) }
@@ -116,6 +166,7 @@ class HomeViewModel(private val news: NewsRepository, auth: AuthRepository, prof
                 Hasil.TidakTerhubung -> Hasil.TidakTerhubung
             }
             val baru = baruTunda.await()
+            if (diam && (daftar !is Hasil.Berhasil || ringkasan !is Hasil.Berhasil)) return@launch
             _state.update {
                 val r = (ringkasan as? Hasil.Berhasil)?.data
                 it.copy(
@@ -132,13 +183,12 @@ class HomeViewModel(private val news: NewsRepository, auth: AuthRepository, prof
         }
     }
 
-    // REQ-16: bagian ini berisi 5 berita. Hasil pencarian ditampilkan sampai 20.
     private suspend fun ambilDaftar(s: SaringanBeranda) = news.daftar(
         q = s.q.trim(),
         kategori = s.kategori?.name,
         urutan = s.urutan,
         untukmu = s.untukmu,
-        batas = if (s.q.isBlank()) 5 else 20,
+        batas = s.batas,
     )
 
     // REQ-14, REQ-69: ada berita sesuai minat dalam 7 hari terakhir yang terbit setelah riwayat dilihat.
