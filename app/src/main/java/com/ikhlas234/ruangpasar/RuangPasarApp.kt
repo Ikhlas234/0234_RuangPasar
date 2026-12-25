@@ -34,6 +34,6 @@ class RuangPasarApp : Application() {
     val journalRepository: JournalRepository by lazy { JournalRepositoryImpl(api.journals, statusBookmark) }
     val profileRepository: ProfileRepository by lazy { ProfileRepositoryImpl(api.auth, sesi, api.pembaru, localFileRepository) }
     val helpRepository: HelpRepository by lazy { HelpRepositoryImpl(this) }
-    val settingsRepository: SettingsRepository by lazy { SettingsRepositoryImpl(sesi) }
+    val settingsRepository: SettingsRepository by lazy { SettingsRepositoryImpl(this, sesi) }
     val newsRepository: NewsRepository by lazy { NewsRepositoryImpl(api.news, sesi, statusBookmark) }
 }

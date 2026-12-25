@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,6 +58,7 @@ import com.ikhlas234.ruangpasar.BuildConfig
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.repository.BahasaAplikasi
 import com.ikhlas234.ruangpasar.data.repository.TemaAplikasi
+import com.ikhlas234.ruangpasar.ui.screen.komponen.aksiAlertBerita
 import com.ikhlas234.ruangpasar.ui.theme.Aksen
 import com.ikhlas234.ruangpasar.ui.theme.ChipAktif
 import com.ikhlas234.ruangpasar.ui.theme.DiAtasChipAktif
@@ -66,7 +69,7 @@ import com.ikhlas234.ruangpasar.ui.viewmodel.ProfileViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.SettingsViewModel
 import com.ikhlas234.ruangpasar.util.ValidasiAkun
 
-// Layar 12 mockup USER dan A9 ADMIN, rute profile (REQ-64, REQ-70, REQ-71, REQ-74)
+// Layar 12 mockup USER dan A9 ADMIN, rute profile (REQ-64, REQ-68, REQ-70, REQ-71, REQ-74)
 @Composable
 fun ProfileScreen(
     vm: ProfileViewModel,
@@ -76,7 +79,7 @@ fun ProfileScreen(
     lihatAnalisis: () -> Unit,
     keamanan: () -> Unit,
     bantuan: () -> Unit,
-    menyusul: () -> Unit,
+    izinDitolak: () -> Unit,
     keluar: () -> Unit,
 ) {
     val profil by vm.profil.collectAsStateWithLifecycle()
@@ -85,6 +88,8 @@ fun ProfileScreen(
     val gaya by pengaturan.gayaJawaban.collectAsStateWithLifecycle()
     val tema by pengaturan.tema.collectAsStateWithLifecycle()
     val bahasa by pengaturan.bahasa.collectAsStateWithLifecycle()
+    val alert by pengaturan.alertBerita.collectAsStateWithLifecycle()
+    val diizinkan by pengaturan.notifikasiDiizinkan.collectAsStateWithLifecycle()
     var tanyaKeluar by rememberSaveable { mutableStateOf(false) }
     var dialog by rememberSaveable { mutableStateOf<Pilihan?>(null) }
     LaunchedEffect(Unit) { vm.muat() }
@@ -114,7 +119,13 @@ fun ProfileScreen(
             }
             Text(stringResource(R.string.preferensi_keamanan), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Aksen, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
             BarisMenu(R.drawable.ic_perisai, stringResource(R.string.keamanan_akun), stringResource(R.string.keamanan_sub), keamanan)
-            BarisMenu(R.drawable.ic_lonceng, stringResource(R.string.alert_berita), stringResource(R.string.alert_sub), menyusul)
+            BarisSakelar(
+                R.drawable.ic_lonceng,
+                stringResource(R.string.alert_berita),
+                stringResource(if (diizinkan) R.string.alert_sub else R.string.alert_tanpa_izin),
+                nyala = alert,
+                ubah = aksiAlertBerita(pengaturan, izinDitolak),
+            )
             BarisMenu(R.drawable.ic_tema, stringResource(R.string.tema_tampilan), tema?.let { stringResource(labelTema(it)) }, { dialog = Pilihan.TEMA })
             BarisMenu(R.drawable.ic_alya, stringResource(R.string.pengaturan_alya), stringResource(R.string.gaya_sekarang, stringResource(labelGaya(gaya))), { dialog = Pilihan.GAYA })
             BarisMenu(R.drawable.ic_bahasa, stringResource(R.string.bahasa_aplikasi), bahasa?.let { stringResource(labelBahasa(it)) }, { dialog = Pilihan.BAHASA })
@@ -221,5 +232,21 @@ fun BarisMenu(@DrawableRes ikon: Int, judul: String, sub: String?, tekan: () -> 
             if (sub != null) Text(sub, fontSize = 12.sp, color = TeksRedup)
         }
         Icon(painterResource(R.drawable.ic_lanjut), null, Modifier.size(20.dp), tint = TeksRedup)
+    }
+}
+
+// Pengaturan yang langsung dinyalakan atau dimatikan. Seluruh baris bisa ditekan.
+@Composable
+fun BarisSakelar(@DrawableRes ikon: Int, judul: String, sub: String, nyala: Boolean, aktif: Boolean = true, ubah: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 60.dp).toggleable(nyala, enabled = aktif, role = Role.Switch, onValueChange = ubah).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(ikon), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onBackground)
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(judul, fontSize = 15.sp, color = MaterialTheme.colorScheme.onBackground)
+            Text(sub, fontSize = 12.sp, color = TeksRedup)
+        }
+        Switch(checked = nyala, onCheckedChange = null, enabled = aktif)
     }
 }

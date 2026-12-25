@@ -8,6 +8,7 @@ import com.ikhlas234.ruangpasar.data.repository.TemaAplikasi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -37,7 +38,7 @@ class PreferensiDanBantuanTest {
     @Test
     fun bawaan_gelap_dan_bahasa_indonesia() {
         val pengaturan = PengaturanTiruan()
-        val vm = SettingsViewModel(pengaturan)
+        val vm = SettingsViewModel(pengaturan, flowOf(null))
         assertEquals(TemaAplikasi.GELAP, vm.tema.value)
         // Tetap diterapkan saat pertama dibuka, supaya HP berbahasa English tidak menampilkan English.
         assertEquals(listOf(BahasaAplikasi.INDONESIA), pengaturan.bahasaDiterapkan)
@@ -46,7 +47,7 @@ class PreferensiDanBantuanTest {
     @Test
     fun pilihan_disimpan_lalu_diterapkan() {
         val pengaturan = PengaturanTiruan()
-        val vm = SettingsViewModel(pengaturan)
+        val vm = SettingsViewModel(pengaturan, flowOf(null))
         vm.pilihTema(TemaAplikasi.TERANG)
         vm.pilihBahasa(BahasaAplikasi.ENGLISH)
         vm.pilihGaya("DETAIL")

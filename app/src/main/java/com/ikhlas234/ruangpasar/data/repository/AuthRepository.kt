@@ -63,7 +63,11 @@ class AuthRepositoryImpl(
 
     // REQ-1: refresh token tersimpan ditukar dengan token baru sebelum Beranda dibuka.
     override suspend fun periksaSesi(): SesiAwal {
-        if (!sesi.adaRefreshToken()) return SesiAwal.TidakAda
+        if (!sesi.adaRefreshToken()) {
+            if (!sesi.ambilTandaBerakhir()) return SesiAwal.TidakAda
+            pembaru.umumkanBerakhir()
+            return SesiAwal.Berakhir
+        }
         return when (pembaru.perbarui(null)) {
             is HasilPembaruan.Berhasil -> sesi.pengguna.first()?.let { SesiAwal.Lanjut(it) } ?: SesiAwal.TidakAda
             HasilPembaruan.Ditolak -> SesiAwal.Berakhir

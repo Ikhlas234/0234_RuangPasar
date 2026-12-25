@@ -1,8 +1,10 @@
 package com.ikhlas234.ruangpasar.data.repository
 
+import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.ikhlas234.ruangpasar.data.local.SesiStore
+import com.ikhlas234.ruangpasar.util.AlertBerita
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -19,6 +21,9 @@ interface SettingsRepository {
     val gayaJawaban: Flow<String>
     val kunciBiometrik: Flow<Boolean>
 
+    // Pilihan pengguna untuk Alert Berita Pasar (REQ-68)
+    val alertBerita: Flow<Boolean>
+
     suspend fun aturTema(tema: TemaAplikasi)
     suspend fun aturBahasa(bahasa: BahasaAplikasi)
     suspend fun aturGayaJawaban(gaya: String)
@@ -26,13 +31,23 @@ interface SettingsRepository {
 
     // Mengganti bahasa string resource. Android membuat ulang layar dengan bahasa yang baru.
     fun terapkanBahasa(bahasa: BahasaAplikasi)
+
+    suspend fun aturAlertBerita(nyala: Boolean)
+    fun notifikasiDiizinkan(): Boolean
+
+    // true hanya pada panggilan pertama, supaya dialog izin otomatis muncul satu kali.
+    suspend fun tandaiIzinDiminta(): Boolean
+
+    // Memulai atau membatalkan pengecekan berita tiap 15 menit.
+    suspend fun jadwalkanAlert(nyala: Boolean)
 }
 
-class SettingsRepositoryImpl(private val sesi: SesiStore) : SettingsRepository {
+class SettingsRepositoryImpl(private val context: Context, private val sesi: SesiStore) : SettingsRepository {
     override val tema = sesi.tema.map { nama -> TemaAplikasi.entries.find { it.name == nama } ?: TemaAplikasi.GELAP }
     override val bahasa = sesi.bahasa.map { kode -> BahasaAplikasi.entries.find { it.kode == kode } ?: BahasaAplikasi.INDONESIA }
     override val gayaJawaban = sesi.gayaJawaban
     override val kunciBiometrik = sesi.kunciBiometrik
+    override val alertBerita = sesi.alertBerita
 
     override suspend fun aturTema(tema: TemaAplikasi) = sesi.aturTema(tema.name)
     override suspend fun aturBahasa(bahasa: BahasaAplikasi) = sesi.aturBahasa(bahasa.kode)
@@ -43,6 +58,20 @@ class SettingsRepositoryImpl(private val sesi: SesiStore) : SettingsRepository {
     override fun terapkanBahasa(bahasa: BahasaAplikasi) {
         if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != bahasa.kode) {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(bahasa.kode))
+        }
+    }
+
+    override suspend fun aturAlertBerita(nyala: Boolean) = sesi.aturAlertBerita(nyala)
+    override fun notifikasiDiizinkan() = AlertBerita.diizinkan(context)
+    override suspend fun tandaiIzinDiminta() = sesi.tandaiIzinDiminta()
+
+    override suspend fun jadwalkanAlert(nyala: Boolean) {
+        if (nyala) {
+            sesi.mulaiPeriksa()
+            AlertBerita.jadwalkan(context)
+        } else {
+            AlertBerita.batalkan(context)
+            sesi.berhentiPeriksa()
         }
     }
 }

@@ -4,6 +4,8 @@
 
     <!-- Memanggil REST API backend (SRS 4.4) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- REQ-68: notifikasi berita. Di Android 13 ke atas diminta lewat dialog sistem. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".RuangPasarApp"

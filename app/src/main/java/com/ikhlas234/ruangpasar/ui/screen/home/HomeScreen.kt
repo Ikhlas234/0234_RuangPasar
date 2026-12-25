@@ -71,7 +71,7 @@ fun HomeScreen(
     bukaBerita: (Long) -> Unit,
     suaraTidakAda: () -> Unit,
     tekanBookmark: (KunciKonten) -> Unit,
-    menyusul: () -> Unit,
+    bukaNotifikasi: () -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val pengguna by vm.pengguna.collectAsStateWithLifecycle()
@@ -83,7 +83,7 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item(key = "atas") { BarisJudul(pengguna, state.adaBeritaBaru, bukaNotifikasi = menyusul, bukaProfil) }
+            item(key = "atas") { BarisJudul(pengguna, state.adaBeritaBaru, bukaNotifikasi, bukaProfil) }
             item(key = "sambutan") { KartuSambutan(pengguna, state) }
             item(key = "cari") {
                 KolomPencarian(state.saringan.q, vm::cari, state.saringan.urutan, vm::pilihUrutan, suaraTidakAda)

@@ -2,22 +2,15 @@ package com.ikhlas234.ruangpasar.ui.screen.profile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -26,12 +19,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -44,7 +34,6 @@ import com.ikhlas234.ruangpasar.ui.screen.komponen.KerangkaForm
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KolomSandi
 import com.ikhlas234.ruangpasar.ui.screen.komponen.TombolUtama
 import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
-import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.ui.viewmodel.HapusAkun
 import com.ikhlas234.ruangpasar.ui.viewmodel.SecurityViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.SettingsViewModel
@@ -71,20 +60,15 @@ fun SecurityScreen(vm: SecurityViewModel, pengaturan: SettingsViewModel, kembali
         if (profil?.authProvider == "EMAIL") {
             BarisMenu(R.drawable.ic_kunci, stringResource(R.string.ubah_sandi), stringResource(R.string.ubah_sandi_sub), vm::bukaUbahSandi)
         }
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 60.dp)
-                // Menyalakan maupun mematikan kunci harus dibuktikan dulu lewat BiometricPrompt.
-                .toggleable(kunci, enabled = didukung, role = Role.Switch) { baru -> KunciLayar.minta(context) { pengaturan.aturKunci(baru) } }
-                .padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(painterResource(R.drawable.ic_sidik_jari), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onBackground)
-            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(stringResource(R.string.kunci_biometrik), fontSize = 15.sp, color = MaterialTheme.colorScheme.onBackground)
-                Text(stringResource(if (didukung) R.string.kunci_biometrik_sub else R.string.kunci_tidak_didukung), fontSize = 12.sp, color = TeksRedup)
-            }
-            Switch(checked = kunci, onCheckedChange = null, enabled = didukung)
-        }
+        BarisSakelar(
+            R.drawable.ic_sidik_jari,
+            stringResource(R.string.kunci_biometrik),
+            stringResource(if (didukung) R.string.kunci_biometrik_sub else R.string.kunci_tidak_didukung),
+            nyala = kunci,
+            aktif = didukung,
+            // Menyalakan maupun mematikan kunci harus dibuktikan dulu lewat BiometricPrompt.
+            ubah = { baru -> KunciLayar.minta(context) { pengaturan.aturKunci(baru) } },
+        )
         if (profil != null) {
             BarisMenu(R.drawable.ic_hapus, stringResource(R.string.hapus_akun), stringResource(R.string.hapus_akun_sub), vm::bukaHapusAkun, MaterialTheme.colorScheme.error)
         }

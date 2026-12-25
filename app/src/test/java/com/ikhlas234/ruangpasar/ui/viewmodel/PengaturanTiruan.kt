@@ -17,4 +17,13 @@ class PengaturanTiruan(kunci: Boolean = false) : SettingsRepository {
     override suspend fun aturGayaJawaban(gaya: String) { gayaJawaban.value = gaya }
     override suspend fun aturKunciBiometrik(aktif: Boolean) { kunciBiometrik.value = aktif }
     override fun terapkanBahasa(bahasa: BahasaAplikasi) { bahasaDiterapkan += bahasa }
+
+    override val alertBerita = MutableStateFlow(true)
+    var diizinkan = true
+    private var sudahDiminta = false
+    val jadwal = mutableListOf<Boolean>()
+    override suspend fun aturAlertBerita(nyala: Boolean) { alertBerita.value = nyala }
+    override fun notifikasiDiizinkan() = diizinkan
+    override suspend fun tandaiIzinDiminta() = !sudahDiminta.also { sudahDiminta = true }
+    override suspend fun jadwalkanAlert(nyala: Boolean) { jadwal += nyala }
 }

@@ -8,10 +8,10 @@ import com.ikhlas234.ruangpasar.data.remote.BeritaDto
 import com.ikhlas234.ruangpasar.data.repository.AuthRepository
 import com.ikhlas234.ruangpasar.data.repository.Hasil
 import com.ikhlas234.ruangpasar.data.repository.NewsRepository
+import com.ikhlas234.ruangpasar.data.repository.UMUR_RIWAYAT
 import com.ikhlas234.ruangpasar.data.repository.UrutanBerita
 import com.ikhlas234.ruangpasar.util.KategoriBerita
 import com.ikhlas234.ruangpasar.util.Teks
-import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
@@ -64,6 +65,8 @@ class HomeViewModel(private val news: NewsRepository, auth: AuthRepository, prof
     init {
         muat()
         viewModelScope.launch { merge(news.disimpan, profilDiubah).collect { segarkan() } }
+        // REQ-69: titik hijau hilang begitu riwayat Notifikasi dibuka.
+        viewModelScope.launch { news.notifikasiDilihat.drop(1).collect { _state.update { it.copy(adaBeritaBaru = false) } } }
         viewModelScope.launch {
             news.dihapus.collect { id -> _state.update { s -> s.copy(berita = s.berita.filterNot { it.idNews == id }) } }
         }
@@ -140,7 +143,7 @@ class HomeViewModel(private val news: NewsRepository, auth: AuthRepository, prof
 
     // REQ-14, REQ-69: ada berita sesuai minat dalam 7 hari terakhir yang terbit setelah riwayat dilihat.
     private suspend fun adaBeritaBaru(): Boolean? {
-        val batas = Instant.now().minus(Duration.ofDays(7))
+        val batas = Instant.now().minus(UMUR_RIWAYAT)
         val dilihat = news.notifikasiDilihat.first()?.let(Instant::ofEpochMilli)
         val sejak = if (dilihat != null && dilihat > batas) dilihat else batas
         return (news.daftar(untukmu = true, sejak = sejak, batas = 1) as? Hasil.Berhasil)?.data?.isNotEmpty()

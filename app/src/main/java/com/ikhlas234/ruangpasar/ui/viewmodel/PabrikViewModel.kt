@@ -17,6 +17,7 @@ val PabrikViewModel = viewModelFactory {
     initializer { AuthViewModel(aplikasi().authRepository) }
     initializer { HomeViewModel(aplikasi().newsRepository, aplikasi().authRepository, aplikasi().profileRepository.diubah) }
     initializer { ExploreViewModel(aplikasi().newsRepository) }
+    initializer { NotificationViewModel(aplikasi().newsRepository) }
     initializer { JournalViewModel(aplikasi().journalRepository) }
     initializer { NewsDetailViewModel(idDariRute(), aplikasi().newsRepository) }
     initializer { NewsFormViewModel(idDariRute().takeIf { it > 0 }, aplikasi().newsRepository) }
@@ -38,7 +39,7 @@ val PabrikViewModel = viewModelFactory {
     initializer { EditProfileViewModel(aplikasi().profileRepository) }
     initializer { SecurityViewModel(aplikasi().profileRepository) }
     initializer { LockViewModel(aplikasi().settingsRepository, aplikasi().authRepository.pengguna) }
-    initializer { SettingsViewModel(aplikasi().settingsRepository) }
+    initializer { SettingsViewModel(aplikasi().settingsRepository, aplikasi().authRepository.pengguna) }
     initializer { HelpViewModel(aplikasi().helpRepository, aplikasi().settingsRepository.bahasa) }
     initializer { JournalDetailViewModel(idDariRute(), aplikasi().journalRepository) }
 }

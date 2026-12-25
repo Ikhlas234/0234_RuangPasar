@@ -6,6 +6,8 @@ import com.ikhlas234.ruangpasar.data.remote.BeritaForm
 import com.ikhlas234.ruangpasar.data.remote.DashboardDto
 import com.ikhlas234.ruangpasar.data.remote.Halaman
 import com.ikhlas234.ruangpasar.data.remote.NewsApi
+import com.ikhlas234.ruangpasar.util.Waktu
+import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -15,9 +17,22 @@ import kotlinx.coroutines.flow.asSharedFlow
 // Urutan berita (REQ-15). Nilai kode sama dengan parameter sort di backend.
 enum class UrutanBerita(val kode: String) { TERBARU("terbaru"), TERLAMA("terlama"), TERSINGKAT("tersingkat") }
 
+// REQ-69: riwayat Notifikasi berisi maksimal 30 berita dari 7 hari terakhir.
+const val MAKS_RIWAYAT = 30
+val UMUR_RIWAYAT: Duration = Duration.ofDays(7)
+
+// Batas antara berita yang sudah dan belum dilihat. Memakai waktu terbit berita terbaru bila jam HP
+// tertinggal dari server. Ditambah 1 ms karena waktu dari server dibulatkan ke bawah.
+fun batasWaktu(berita: List<BeritaDto>, sekarang: Long): Long =
+    maxOf(sekarang, berita.maxOfOrNull { Waktu.milidetik(it.createdAt) + 1 } ?: 0)
+
 interface NewsRepository {
     // REQ-69: waktu terakhir riwayat Notifikasi dilihat (epoch milidetik).
     val notifikasiDilihat: Flow<Long?>
+    suspend fun tandaiDilihat(waktu: Long)
+
+    // REQ-68: berita sesuai minat yang terbit sejak pengecekan terakhir. Dipanggil berkala oleh WorkManager.
+    suspend fun periksaBeritaBaru(): List<BeritaDto>
 
     // id berita yang baru dihapus ADMIN, supaya daftar yang sedang terbuka ikut diperbarui.
     val dihapus: SharedFlow<Long>
@@ -54,7 +69,7 @@ interface NewsRepository {
 // REQ-26: berita selalu diambil dari REST API, tidak disimpan di perangkat.
 class NewsRepositoryImpl(
     private val api: NewsApi,
-    sesi: SesiStore,
+    private val sesi: SesiStore,
     private val status: StatusBookmark,
 ) : NewsRepository {
 
@@ -63,6 +78,17 @@ class NewsRepositoryImpl(
         status.catat(berita.associate { KunciKonten(JenisKonten.BERITA, it.idNews) to it.bookmarkId })
 
     override val notifikasiDilihat = sesi.notifikasiDilihat
+    override suspend fun tandaiDilihat(waktu: Long) = sesi.tandaiDilihat(waktu)
+
+    override suspend fun periksaBeritaBaru(): List<BeritaDto> {
+        val sejak = sesi.terakhirPeriksa() ?: return emptyList()
+        val mulai = System.currentTimeMillis()
+        val hasil = daftar(untukmu = true, sejak = Instant.ofEpochMilli(sejak), batas = MAKS_RIWAYAT)
+        // Gagal (misalnya server mati): last_check tidak maju, jadi beritanya tetap terambil di pengecekan berikutnya.
+        if (hasil !is Hasil.Berhasil) return emptyList()
+        sesi.tandaiDiperiksa(batasWaktu(hasil.data, mulai))
+        return hasil.data
+    }
 
     private val _dihapus = MutableSharedFlow<Long>(extraBufferCapacity = 8)
     override val dihapus = _dihapus.asSharedFlow()

@@ -4,9 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FloatingActionButton
@@ -27,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -59,11 +56,13 @@ import com.ikhlas234.ruangpasar.ui.screen.journal.JournalScreen
 import com.ikhlas234.ruangpasar.ui.screen.komponen.DialogEkspor
 import com.ikhlas234.ruangpasar.ui.screen.komponen.LembarBookmark
 import com.ikhlas234.ruangpasar.ui.screen.komponen.LocalStatusBookmark
+import com.ikhlas234.ruangpasar.ui.screen.komponen.MintaIzinNotifikasi
 import com.ikhlas234.ruangpasar.ui.screen.komponen.aksiMasukGoogle
 import com.ikhlas234.ruangpasar.ui.screen.komponen.dokumen
 import com.ikhlas234.ruangpasar.ui.screen.login.LoginScreen
 import com.ikhlas234.ruangpasar.ui.screen.news.NewsDetailScreen
 import com.ikhlas234.ruangpasar.ui.screen.news.NewsFormScreen
+import com.ikhlas234.ruangpasar.ui.screen.notification.NotificationScreen
 import com.ikhlas234.ruangpasar.ui.screen.profile.EditProfileScreen
 import com.ikhlas234.ruangpasar.ui.screen.profile.ProfileScreen
 import com.ikhlas234.ruangpasar.ui.screen.profile.SecurityScreen
@@ -89,13 +88,16 @@ import com.ikhlas234.ruangpasar.ui.viewmodel.JournalFormViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.JournalViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.NewsDetailViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.NewsFormViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.NotificationViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.PabrikViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.PesanAuth
 import com.ikhlas234.ruangpasar.ui.viewmodel.ProfileViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.SecurityViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.SettingsViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.TujuanAuth
+import com.ikhlas234.ruangpasar.util.AlertBerita
 import com.ikhlas234.ruangpasar.util.Teks
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 // Nama rute mengikuti SRS Tabel 4.1.
@@ -113,6 +115,7 @@ object Rute {
     const val EDIT_PROFILE = "edit_profile"
     const val SECURITY = "security"
     const val HELP_CENTER = "help_center"
+    const val NOTIFICATIONS = "notifications"
     const val NEWS_DETAIL = "news_detail/{id}"
     const val JOURNAL_DETAIL = "journal_detail/{id}"
 
@@ -136,6 +139,9 @@ object Rute {
     fun detailJurnal(id: Long) = "journal_detail/$id"
 }
 
+// Layar yang bisa dibuka tanpa login (Tabel 4.1, akses Publik)
+private val RUTE_PUBLIK = setOf(Rute.SPLASH, Rute.LOGIN, Rute.REGISTER, Rute.REGISTER_INTEREST)
+
 // Bottom Navigation 5 tab (SRS 4.1)
 private enum class Tab(val rute: String, @StringRes val label: Int, @DrawableRes val ikon: Int, val alya: Boolean = true) {
     BERANDA(Rute.HOME, R.string.tab_beranda, R.drawable.ic_beranda),
@@ -146,7 +152,13 @@ private enum class Tab(val rute: String, @StringRes val label: Int, @DrawableRes
 }
 
 @Composable
-fun RuangPasarNavHost(pengaturan: SettingsViewModel, nav: NavHostController = rememberNavController()) {
+fun RuangPasarNavHost(
+    pengaturan: SettingsViewModel,
+    // true = notifikasi HP baru saja diketuk
+    bukaNotifikasi: Boolean,
+    notifikasiDibuka: () -> Unit,
+    nav: NavHostController = rememberNavController(),
+) {
     // Dibuat di tingkat Activity supaya isian Daftar Akun bertahan di langkah 1 dan 2.
     val vm: AuthViewModel = viewModel(factory = PabrikViewModel)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -156,14 +168,14 @@ fun RuangPasarNavHost(pengaturan: SettingsViewModel, nav: NavHostController = re
     val context = LocalContext.current
 
     val lingkup = rememberCoroutineScope()
-    val tabAktif = nav.currentBackStackEntryAsState().value?.destination?.route.let { r -> Tab.entries.find { it.rute == r } }
+    val ruteAktif = nav.currentBackStackEntryAsState().value?.destination?.route
+    val tabAktif = Tab.entries.find { it.rute == ruteAktif }
     val tampilkan: (Int) -> Unit = { id ->
         lingkup.launch {
             snackbar.currentSnackbarData?.dismiss()
             snackbar.showSnackbar(context.getString(id))
         }
     }
-    val menyusul = { tampilkan(R.string.menyusul) }
     val pengguna by vm.pengguna.collectAsStateWithLifecycle()
     val admin = pengguna?.role == "ADMIN"
     val bukaBerita: (Long) -> Unit = { nav.navigate(Rute.detailBerita(it)) { launchSingleTop = true } }
@@ -213,6 +225,15 @@ fun RuangPasarNavHost(pengaturan: SettingsViewModel, nav: NavHostController = re
         vm.tujuanDicapai()
     }
     TampilkanPesan(state.pesan, snackbar, vm::pesanSudahTampil, vm::cobaLagi)
+
+    // REQ-68: riwayat dibuka setelah sesi selesai diperiksa dan pindah layarnya selesai. Tanpa itu, layar yang
+    // dipulihkan Android setelah aplikasi dimatikan akan ditimpa lagi oleh Beranda.
+    val sesiSiap = !state.memeriksaSesi && state.tujuan == null
+    LaunchedEffect(bukaNotifikasi, ruteAktif, sesiSiap) {
+        if (!bukaNotifikasi || !sesiSiap || ruteAktif == null || ruteAktif in RUTE_PUBLIK) return@LaunchedEffect
+        notifikasiDibuka()
+        nav.navigate(Rute.NOTIFICATIONS) { popUpTo(Rute.NOTIFICATIONS) { inclusive = true } }
+    }
 
     // Selama permintaan diproses, tombol kembali dan tautan ditahan supaya hasilnya tidak muncul di layar lain.
     val mundur: () -> Unit = {
@@ -270,6 +291,7 @@ fun RuangPasarNavHost(pengaturan: SettingsViewModel, nav: NavHostController = re
                 val beranda = viewModel<HomeViewModel>(factory = PabrikViewModel)
                 val berandaState by beranda.state.collectAsStateWithLifecycle()
                 TampilkanPesan(berandaState.pesan, snackbar, beranda::pesanSudahTampil, beranda::cobaLagi)
+                MintaIzinNotifikasi(pengaturan)
                 HomeScreen(
                     vm = beranda,
                     bukaProfil = { bukaTab(Tab.PROFIL) },
@@ -277,7 +299,7 @@ fun RuangPasarNavHost(pengaturan: SettingsViewModel, nav: NavHostController = re
                     bukaBerita = bukaBerita,
                     suaraTidakAda = suaraTidakAda,
                     tekanBookmark = bookmark::ketuk,
-                    menyusul = menyusul,
+                    bukaNotifikasi = { nav.navigate(Rute.NOTIFICATIONS) { launchSingleTop = true } },
                 )
             }
             composable(Rute.EXPLORE) {
@@ -316,7 +338,7 @@ fun RuangPasarNavHost(pengaturan: SettingsViewModel, nav: NavHostController = re
                 val detail = viewModel<AiDetailViewModel>(factory = PabrikViewModel)
                 val s by detail.state.collectAsStateWithLifecycle()
                 TampilkanPesan(s.pesan, snackbar, detail::pesanSudahTampil, detail::muat)
-                SetelahDihapus(s.selesaiDihapus, snackbar) { nav.popBackStack() }
+                SetelahDihapus(s.selesaiDihapus, snackbar, lingkup) { nav.popBackStack() }
                 AiDetailScreen(detail, { nav.popBackStack() }, bukaKonten, { file.mintaEkspor(it.dokumen(context)) })
             }
             composable(Rute.NEWS_FORM, listOf(navArgument("id") { nullable = true })) {
@@ -337,14 +359,14 @@ fun RuangPasarNavHost(pengaturan: SettingsViewModel, nav: NavHostController = re
                 val detail = viewModel<NewsDetailViewModel>(factory = PabrikViewModel)
                 val s by detail.state.collectAsStateWithLifecycle()
                 TampilkanPesan(s.pesan, snackbar, detail::pesanSudahTampil, detail::cobaLagi)
-                SetelahDihapus(s.selesaiDihapus, snackbar) { nav.popBackStack() }
+                SetelahDihapus(s.selesaiDihapus, snackbar, lingkup) { nav.popBackStack() }
                 NewsDetailScreen(detail, admin, { nav.popBackStack() }, { tampilkan(R.string.sumber_tidak_bisa_dibuka) }, bookmark::ketuk, { nav.navigate(Rute.formBerita(it)) }, tanyaAlya)
             }
             composable(Rute.JOURNAL_DETAIL) {
                 val detail = viewModel<JournalDetailViewModel>(factory = PabrikViewModel)
                 val s by detail.state.collectAsStateWithLifecycle()
                 TampilkanPesan(s.pesan, snackbar, detail::pesanSudahTampil, detail::cobaLagi)
-                SetelahDihapus(s.selesaiDihapus, snackbar) { nav.popBackStack() }
+                SetelahDihapus(s.selesaiDihapus, snackbar, lingkup) { nav.popBackStack() }
                 JournalDetailScreen(detail, admin, { nav.popBackStack() }, bookmark::ketuk, { nav.navigate(Rute.formJurnal(it)) }, tanyaAlya)
             }
             composable(Rute.PROFILE) {
@@ -365,7 +387,7 @@ fun RuangPasarNavHost(pengaturan: SettingsViewModel, nav: NavHostController = re
                     },
                     keamanan = { nav.navigate(Rute.SECURITY) { launchSingleTop = true } },
                     bantuan = { nav.navigate(Rute.HELP_CENTER) { launchSingleTop = true } },
-                    menyusul = menyusul,
+                    izinDitolak = { tampilkan(R.string.alert_ditolak) },
                     keluar = vm::keluar,
                 )
             }
@@ -388,16 +410,24 @@ fun RuangPasarNavHost(pengaturan: SettingsViewModel, nav: NavHostController = re
                 LaunchedEffect(s.akunTerhapus) { if (s.akunTerhapus) vm.akunDihapus() }
                 SecurityScreen(keamanan, pengaturan) { nav.popBackStack() }
             }
+            composable(Rute.NOTIFICATIONS) {
+                val riwayat = viewModel<NotificationViewModel>(factory = PabrikViewModel)
+                val s by riwayat.daftar.collectAsStateWithLifecycle()
+                TampilkanPesan(s.pesan, snackbar, riwayat::pesanSudahTampil, riwayat::cobaLagi)
+                // Notifikasi HP untuk berita yang sama tidak diperlukan lagi.
+                LaunchedEffect(Unit) { AlertBerita.hapusNotifikasi(context) }
+                NotificationScreen(riwayat, { nav.popBackStack() }, bukaBerita)
+            }
             composable(Rute.HELP_CENTER) { HelpCenterScreen(viewModel(factory = PabrikViewModel)) { nav.popBackStack() } }
         }
         }
     }
 }
 
-// 3.2.2: setelah dihapus, kembali ke daftar lalu tampilkan Snackbar.
+// 3.2.2: setelah dihapus, kembali ke daftar lalu tampilkan Snackbar. lingkup berasal dari RuangPasarNavHost,
+// karena lingkup milik layar detail ikut berhenti begitu layarnya ditutup.
 @Composable
-private fun SetelahDihapus(pesan: Teks?, snackbar: SnackbarHostState, kembali: () -> Unit) {
-    val lingkup = rememberCoroutineScope()
+private fun SetelahDihapus(pesan: Teks?, snackbar: SnackbarHostState, lingkup: CoroutineScope, kembali: () -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(pesan) {
         if (pesan == null) return@LaunchedEffect

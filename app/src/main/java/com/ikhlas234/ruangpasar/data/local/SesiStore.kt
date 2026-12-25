@@ -40,6 +40,7 @@ class SesiStore(context: Context) : SimpananToken {
             it[PERLU_MINAT] = data.isNew || data.user.interests.isEmpty()
             it[AKUN_NAMA] = data.user.namaLengkap
             it[AKUN_EMAIL] = data.user.email
+            it.remove(SESI_BERAKHIR)
         }
     }
 
@@ -57,8 +58,21 @@ class SesiStore(context: Context) : SimpananToken {
     }
 
     // REQ-11, REQ-12: token dan data pengguna dihapus. Akun tersimpan (REQ-9) tetap ada.
-    override suspend fun hapusSesi() {
-        store.edit { p -> listOf(ACCESS, REFRESH, NAMA, EMAIL, ROLE, PERLU_MINAT).forEach { p.remove(it) } }
+    override suspend fun hapusSesi(beriTahuNanti: Boolean) {
+        store.edit { p ->
+            listOf(ACCESS, REFRESH, NAMA, EMAIL, ROLE, PERLU_MINAT, TERAKHIR_PERIKSA).forEach { p.remove(it) }
+            if (beriTahuNanti) p[SESI_BERAKHIR] = true
+        }
+    }
+
+    // REQ-11: true satu kali bila sesi berakhir saat aplikasi ditutup.
+    suspend fun ambilTandaBerakhir(): Boolean {
+        var ada = false
+        store.edit {
+            ada = it[SESI_BERAKHIR] == true
+            it.remove(SESI_BERAKHIR)
+        }
+        return ada
     }
 
     suspend fun adaRefreshToken(): Boolean = store.data.first().contains(REFRESH)
@@ -77,8 +91,50 @@ class SesiStore(context: Context) : SimpananToken {
             ?.let { (nama, email) -> PenggunaSesi(nama, email, role!!, p[PERLU_MINAT] == true) }
     }.distinctUntilChanged()
 
-    // REQ-69: waktu terakhir riwayat Notifikasi dilihat (epoch milidetik). Diisi oleh layar Notifikasi.
-    val notifikasiDilihat: Flow<Long?> = store.data.map { it[NOTIFIKASI_DILIHAT] }.distinctUntilChanged()
+    // REQ-69: waktu terakhir riwayat Notifikasi dilihat (epoch milidetik). Dicatat per akun, supaya ADMIN
+    // dan USER yang bergantian memakai satu HP tidak saling menghapus tanda 'Baru'.
+    val notifikasiDilihat: Flow<Long?> =
+        store.data.map { p -> p[EMAIL]?.let { p[kunciDilihat(it)] } }.distinctUntilChanged()
+
+    // Berita yang sudah dilihat tidak perlu diberitahukan lagi, jadi waktu pengecekan ikut maju.
+    suspend fun tandaiDilihat(waktu: Long) {
+        store.edit { p ->
+            p[EMAIL]?.let { p[kunciDilihat(it)] = waktu }
+            if (TERAKHIR_PERIKSA in p) p[TERAKHIR_PERIKSA] = waktu
+        }
+    }
+
+    // REQ-68: waktu pengecekan berita terakhir (last_check). Hanya ada selama Alert Berita menyala.
+    suspend fun terakhirPeriksa(): Long? = store.data.first()[TERAKHIR_PERIKSA]
+
+    suspend fun mulaiPeriksa() {
+        store.edit { if (TERAKHIR_PERIKSA !in it) it[TERAKHIR_PERIKSA] = System.currentTimeMillis() }
+    }
+
+    suspend fun tandaiDiperiksa(waktu: Long) {
+        store.edit { if (TERAKHIR_PERIKSA in it) it[TERAKHIR_PERIKSA] = waktu }
+    }
+
+    suspend fun berhentiPeriksa() {
+        store.edit { it.remove(TERAKHIR_PERIKSA) }
+    }
+
+    // REQ-68: menyala bawaan, kecuali pengguna pernah mematikannya.
+    val alertBerita: Flow<Boolean> = store.data.map { it[ALERT_BERITA] != false }.distinctUntilChanged()
+
+    suspend fun aturAlertBerita(nyala: Boolean) {
+        store.edit { it[ALERT_BERITA] = nyala }
+    }
+
+    // Dialog izin notifikasi hanya diminta otomatis satu kali: true pada panggilan pertama saja.
+    suspend fun tandaiIzinDiminta(): Boolean {
+        var pertama = false
+        store.edit {
+            pertama = it[IZIN_DIMINTA] != true
+            it[IZIN_DIMINTA] = true
+        }
+        return pertama
+    }
 
     // REQ-65: nama di kartu sambutan dan akun tersimpan ikut berubah setelah profil diedit.
     suspend fun perbaruiPengguna(nama: String, email: String, role: String) {
@@ -121,6 +177,8 @@ class SesiStore(context: Context) : SimpananToken {
     // REQ-55: gaya jawaban Alya AI, RINGKAS (bawaan) atau DETAIL. Diubah dari Pengaturan Alya AI.
     val gayaJawaban: Flow<String> = store.data.map { it[GAYA_JAWABAN] ?: "RINGKAS" }.distinctUntilChanged()
 
+    private fun kunciDilihat(email: String) = longPreferencesKey("notifikasi_dilihat_$email")
+
     private fun pasangan(p: Preferences, a: Preferences.Key<String>, b: Preferences.Key<String>): Pair<String, String>? {
         return Pair(p[a] ?: return null, p[b] ?: return null)
     }
@@ -132,7 +190,10 @@ class SesiStore(context: Context) : SimpananToken {
         val EMAIL = stringPreferencesKey("email")
         val ROLE = stringPreferencesKey("role")
         val PERLU_MINAT = booleanPreferencesKey("perlu_minat")
-        val NOTIFIKASI_DILIHAT = longPreferencesKey("notifikasi_dilihat")
+        val TERAKHIR_PERIKSA = longPreferencesKey("terakhir_periksa")
+        val ALERT_BERITA = booleanPreferencesKey("alert_berita")
+        val IZIN_DIMINTA = booleanPreferencesKey("izin_notifikasi_diminta")
+        val SESI_BERAKHIR = booleanPreferencesKey("sesi_berakhir")
         val KUNCI_BIOMETRIK = booleanPreferencesKey("kunci_biometrik")
         val GAYA_JAWABAN = stringPreferencesKey("gaya_jawaban")
         val TEMA = stringPreferencesKey("tema")

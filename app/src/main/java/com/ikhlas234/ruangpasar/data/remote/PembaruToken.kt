@@ -14,7 +14,9 @@ interface SimpananToken {
     suspend fun accessToken(): String?
     suspend fun refreshToken(): String?
     suspend fun simpanToken(access: String, refresh: String)
-    suspend fun hapusSesi()
+
+    // beriTahuNanti = pesan sesi berakhir ditampilkan saat aplikasi dibuka lagi.
+    suspend fun hapusSesi(beriTahuNanti: Boolean)
 }
 
 sealed interface HasilPembaruan {
@@ -64,14 +66,19 @@ class PembaruToken(
     }
 
     // Logout: menunggu pembaruan yang sedang berjalan supaya token baru tidak tersimpan lagi sesudahnya.
-    suspend fun hapusSesi() = kunci.withLock { simpanan.hapusSesi() }
+    suspend fun hapusSesi() = kunci.withLock { simpanan.hapusSesi(beriTahuNanti = false) }
 
     // Untuk perubahan sesi lain (ganti kata sandi, hapus akun) yang tidak boleh bersamaan dengan pembaruan token.
     suspend fun denganKunci(aksi: suspend () -> Unit) = kunci.withLock { aksi() }
 
     private suspend fun akhiri(): HasilPembaruan {
-        simpanan.hapusSesi()
-        _sesiBerakhir.tryEmit(Unit)
+        // Tanpa pendengar berarti aplikasi sedang ditutup dan yang meminta adalah pengecekan berkala (REQ-68).
+        simpanan.hapusSesi(beriTahuNanti = _sesiBerakhir.subscriptionCount.value == 0)
+        umumkanBerakhir()
         return HasilPembaruan.Ditolak
+    }
+
+    fun umumkanBerakhir() {
+        _sesiBerakhir.tryEmit(Unit)
     }
 }

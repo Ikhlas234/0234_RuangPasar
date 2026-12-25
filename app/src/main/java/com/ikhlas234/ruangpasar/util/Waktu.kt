@@ -23,6 +23,13 @@ object Waktu {
         ""
     }
 
+    // Untuk membandingkan waktu terbit dengan waktu terakhir dilihat (REQ-69)
+    fun milidetik(iso: String): Long = try {
+        Instant.parse(iso).toEpochMilli()
+    } catch (e: DateTimeParseException) {
+        0
+    }
+
     // REQ-17: '12 mnt lalu'. Lebih dari 7 hari ditampilkan sebagai tanggal.
     fun relatif(iso: String, sekarang: Instant = Instant.now()): Teks {
         val waktu = try {

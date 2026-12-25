@@ -282,6 +282,8 @@
     <string name="keamanan_sub">Change password, biometrics, delete account</string>
     <string name="alert_berita">Market News Alerts</string>
     <string name="alert_sub">Notifications for news that match your interests</string>
+    <string name="alert_tanpa_izin">Notifications aren\'t allowed by Android yet</string>
+    <string name="alert_ditolak">Notification permission denied, so alerts stay off</string>
     <string name="tema_tampilan">Theme</string>
     <string name="tema_gelap">Dark</string>
     <string name="tema_terang">Light</string>
@@ -296,6 +298,16 @@
     <string name="bahasa_english">English</string>
     <string name="pusat_bantuan">Help Center &amp; Market Education</string>
     <string name="versi">RuangPasar v%1$s</string>
+
+    <!-- Notifikasi berita -->
+    <string name="alert_kanal">Alerts when there is news that matches your interests</string>
+    <plurals name="alert_judul">
+        <item quantity="one">%1$d new story for your interests</item>
+        <item quantity="other">%1$d new stories for your interests</item>
+    </plurals>
+    <string name="notifikasi_sub">News that matches your interests from the last 7 days</string>
+    <string name="notifikasi_kosong">No news matching your interests in the last 7 days</string>
+    <string name="label_baru">New</string>
 
     <!-- Pusat Bantuan -->
     <string name="cari_bantuan">Search questions or terms</string>

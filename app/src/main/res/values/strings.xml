@@ -108,7 +108,6 @@
     <string name="berita_kosong">Belum ada berita yang cocok</string>
     <string name="berita_gagal">Berita belum bisa dimuat</string>
     <string name="reset_filter">Reset Filter</string>
-    <string name="menyusul">Bagian ini belum tersedia</string>
 
     <!-- Jelajahi dan Detail Berita (REQ-18, REQ-20, REQ-21, REQ-24) -->
     <string name="jelajahi_judul">Jelajahi Berita Pasar</string>
@@ -282,6 +281,8 @@
     <string name="keamanan_sub">Ubah sandi, biometrik, hapus akun</string>
     <string name="alert_berita">Alert Berita Pasar</string>
     <string name="alert_sub">Notifikasi berita sesuai minat</string>
+    <string name="alert_tanpa_izin">Notifikasi belum diizinkan oleh Android</string>
+    <string name="alert_ditolak">Izin notifikasi ditolak, jadi Alert Berita tetap mati</string>
     <string name="tema_tampilan">Tema Tampilan</string>
     <string name="tema_gelap">Gelap</string>
     <string name="tema_terang">Terang</string>
@@ -296,6 +297,15 @@
     <string name="bahasa_english">English</string>
     <string name="pusat_bantuan">Pusat Bantuan &amp; Edukasi Pasar</string>
     <string name="versi">RuangPasar v%1$s</string>
+
+    <!-- Notifikasi berita (REQ-68, REQ-69) -->
+    <string name="alert_kanal">Pemberitahuan saat ada berita baru sesuai minat</string>
+    <plurals name="alert_judul">
+        <item quantity="other">%1$d berita baru sesuai minatmu</item>
+    </plurals>
+    <string name="notifikasi_sub">Berita sesuai minatmu dalam 7 hari terakhir</string>
+    <string name="notifikasi_kosong">Belum ada berita sesuai minatmu dalam 7 hari terakhir</string>
+    <string name="label_baru">Baru</string>
 
     <!-- Pusat Bantuan (REQ-72). Isinya ada di assets/help_center.json. -->
     <string name="cari_bantuan">Cari pertanyaan atau istilah</string>

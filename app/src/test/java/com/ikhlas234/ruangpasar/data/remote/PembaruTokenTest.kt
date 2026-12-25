@@ -20,7 +20,8 @@ class PembaruTokenTest {
         override suspend fun accessToken() = access
         override suspend fun refreshToken() = refresh
         override suspend fun simpanToken(access: String, refresh: String) { this.access = access; this.refresh = refresh }
-        override suspend fun hapusSesi() { access = null; refresh = null }
+        var beriTahuNanti: Boolean? = null
+        override suspend fun hapusSesi(beriTahuNanti: Boolean) { access = null; refresh = null; this.beriTahuNanti = beriTahuNanti }
     }
 
     private fun ok(n: Int) = Response.success(ApiResponse(true, "", TokenBaru("baru$n", "r$n")))
@@ -47,6 +48,15 @@ class PembaruTokenTest {
         assertNull(simpanan.access)
         assertNull(simpanan.refresh)
         assertEquals(1, pemberitahuan)
+        assertEquals(false, simpanan.beriTahuNanti)
+    }
+
+    // Pengecekan berkala saat aplikasi ditutup: pesannya disimpan untuk pembukaan berikutnya (REQ-11, REQ-68).
+    @Test
+    fun sesi_berakhir_tanpa_layar_diberitahukan_nanti() = runTest {
+        val simpanan = Simpanan()
+        assertEquals(HasilPembaruan.Ditolak, PembaruToken(simpanan) { galat(401) }.perbarui("lama"))
+        assertEquals(true, simpanan.beriTahuNanti)
     }
 
     @Test
