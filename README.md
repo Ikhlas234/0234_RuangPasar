@@ -33,8 +33,8 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 | 3.4 | Koleksi Bookmark & Catatan Belajar | Selesai: bookmark dengan catatan, Koleksi Tersimpan, pencarian, edit catatan, ekspor, dan hapus |
 | 3.5 | Asisten Alya AI & Riwayat Analisis | Selesai: layar Alya AI (sudah diuji dengan Claude asli), gaya jawaban Ringkas atau Detail, Riwayat AI, edit, ekspor, dan hapus |
 | 3.6 | Ringkasan File Lokal (.pdf / .txt) | Selesai: ekspor PDF dan TXT, tab File Lokal (cari, ganti nama, hapus), dan pembaca file tanpa internet |
-| 3.7 | Profil Pengguna, Keamanan & Preferensi | Sebagian: Profil, Edit Profil, Ubah Kata Sandi, Kunci Aplikasi Biometrik, Hapus Akun, dan gaya jawaban Alya selesai; Alert Berita, Tema, Bahasa, dan Pusat Bantuan belum |
-| 3.8 | Pembaruan Konten Real-Time (WebSocket) | Belum dikerjakan |
+| 3.7 | Profil Pengguna, Keamanan & Preferensi | Selesai: Profil, Edit Profil, Ubah Kata Sandi, Kunci Aplikasi Biometrik, Hapus Akun, Alert Berita dan riwayat Notifikasi, Tema (Gelap, Terang, Ikuti Sistem), Bahasa (Indonesia, English), gaya jawaban Alya, dan Pusat Bantuan |
+| 3.8 | Pembaruan Konten Real-Time (WebSocket) | Selesai: berita dan jurnal yang ditulis, disunting, atau dihapus ADMIN langsung tampil di Beranda, Jelajahi, Jurnal, dan Detail, dengan sambung ulang otomatis dan cadangan REST API |
 
 ## Progress Mingguan
 
@@ -68,3 +68,6 @@ Akun di atas berasal dari `seed.sql` di API Repository. Masuk dengan Google mema
 | Tambah tab File Lokal (cari, ganti nama, hapus) dan pembaca PDF dan TXT tanpa internet | [45bea35](https://github.com/Ikhlas234/0234_RuangPasar/commit/45bea35) |
 | Tambah Profil, Edit Profil, Keamanan Akun (ubah kata sandi, kunci biometrik, hapus akun), dan gaya jawaban Alya | [3dc70d6](https://github.com/Ikhlas234/0234_RuangPasar/commit/3dc70d6) |
 | Samakan opsi login Google, waktu tunggu jaringan, Retrofit 2, dan orientasi portrait dengan SRS | [90ede83](https://github.com/Ikhlas234/0234_RuangPasar/commit/90ede83) |
+| Tambah tema Terang dan Ikuti Sistem, bahasa English, serta Pusat Bantuan tanpa internet | [29a3b90](https://github.com/Ikhlas234/0234_RuangPasar/commit/29a3b90) |
+| Tambah Alert Berita (WorkManager, notifikasi HP) dan riwayat Notifikasi dari ikon lonceng | [74764f2](https://github.com/Ikhlas234/0234_RuangPasar/commit/74764f2) |
+| Tambah pembaruan real-time berita dan jurnal lewat WebSocket, dengan sambung ulang otomatis | [8975ea6](https://github.com/Ikhlas234/0234_RuangPasar/commit/8975ea6) |
