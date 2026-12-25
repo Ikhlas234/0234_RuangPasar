@@ -1,0 +1,369 @@
+<resources>
+    <string name="app_name">RuangPasar</string>
+
+    <!-- Umum -->
+    <string name="masuk">Log In</string>
+    <string name="daftar">Sign Up</string>
+    <string name="atau">or</string>
+    <string name="kembali">Back</string>
+    <string name="tutup">Close</string>
+    <string name="lanjut">Continue</string>
+    <string name="pilih">Select</string>
+    <string name="coba_lagi">Try Again</string>
+    <string name="email">Email</string>
+    <string name="kata_sandi">Password</string>
+    <string name="tampilkan_sandi">Show password</string>
+    <string name="sembunyikan_sandi">Hide password</string>
+    <string name="galat_jaringan">Can\'t reach the server</string>
+
+    <!-- Splash -->
+    <string name="splash_judul">Ruang Pasar</string>
+    <string name="splash_subjudul">Digital News &amp; Journals</string>
+    <string name="splash_daftar">Create New Account</string>
+    <string name="splash_google">Quick sign-in with Google</string>
+
+    <!-- Login -->
+    <string name="login_judul">Log in to your account</string>
+    <string name="login_subjudul">Continue reading market news and journals.</string>
+    <string name="lanjutkan_sebagai">Continue as</string>
+    <string name="tersimpan">Saved</string>
+    <string name="lupa_sandi">Forgot Password?</string>
+    <string name="lupa_sandi_isi">Password reset by email isn\'t available yet. You can sign in with a Google account that uses the same email.</string>
+    <string name="masuk_google">Sign in with Google</string>
+    <string name="login_google">Continue with Google</string>
+    <string name="belum_punya_akun">Don\'t have an account?</string>
+    <string name="masuk_berhasil">Logged in</string>
+
+    <!-- Daftar Akun langkah 1 -->
+    <string name="daftar_akun">Sign Up</string>
+    <string name="langkah_1">Step 1/2</string>
+    <string name="nama_lengkap">Full name</string>
+    <string name="konfirmasi_sandi">Confirm password</string>
+    <string name="email_valid">Valid email format</string>
+    <string name="sandi_aturan">At least 8 characters, with letters and numbers</string>
+    <string name="sandi_lemah">Weak</string>
+    <string name="sandi_sedang">Medium</string>
+    <string name="sandi_kuat">Strong</string>
+    <string name="saya_menyetujui">I agree to the</string>
+    <string name="ketentuan_layanan">Terms of Service</string>
+    <string name="daftar_google">Sign up with Google</string>
+    <string name="sudah_punya_akun">Already have an account?</string>
+
+    <!-- Pilih Minat langkah 2 -->
+    <string name="pilih_minat">Choose Interests</string>
+    <string name="langkah_2">Step 2/2</string>
+    <string name="minat_judul">What topics do you want to follow?</string>
+    <string name="minat_keterangan">These are used for the &lt;b>For You&lt;/b> chip on Home and for news notifications. You can change them later in Profile.</string>
+    <string name="minat_jumlah">%1$d selected · at least 1 category</string>
+    <string name="daftar_sekarang">Create Account</string>
+    <string name="daftar_berhasil">Account created. Please log in.</string>
+
+    <!-- Kategori berita dan minat -->
+    <string name="kategori_saham_idx">IDX Stocks</string>
+    <string name="kategori_kripto_web3">Crypto &amp; Web3</string>
+    <string name="kategori_reksadana">Mutual Funds</string>
+    <string name="kategori_ekonomi_makro">Macroeconomics</string>
+    <string name="kategori_perbankan">Banking &amp; Credit</string>
+    <string name="kategori_regulasi">Regulation</string>
+    <string name="kategori_edukasi">Education</string>
+
+    <!-- Galat di bawah field -->
+    <string name="galat_email">Invalid email format</string>
+    <string name="galat_sandi_kosong">Password is required</string>
+    <string name="galat_nama">Full name must be 3–100 characters</string>
+    <string name="galat_sandi_aturan">At least 8 characters, with letters and numbers</string>
+    <string name="galat_konfirmasi">Passwords don\'t match</string>
+    <string name="galat_setuju">Accept the Terms of Service to continue</string>
+    <string name="galat_minat">Choose at least one category</string>
+
+    <!-- Masuk dengan Google -->
+    <string name="google_dibatalkan">Google sign-in was cancelled</string>
+    <string name="google_tidak_ada_akun">This Google account can\'t be used in the app yet. Make sure a Google account is on this device, then try again.</string>
+    <string name="google_gagal">Google sign-in failed. Please try again.</string>
+
+    <!-- Beranda -->
+    <string name="selamat_datang">Welcome, %1$s</string>
+    <string name="berita_hari_ini">news today</string>
+    <plurals name="jurnal_hari_ini">
+        <item quantity="one">journal today</item>
+        <item quantity="other">journals today</item>
+    </plurals>
+    <string name="cari_berita">Search news, tickers, or topics</string>
+    <string name="cari_suara">Search by voice</string>
+    <string name="cari_suara_petunjuk">Say the news you\'re looking for</string>
+    <string name="cari_suara_tidak_ada">Voice search isn\'t available on this device</string>
+    <string name="hapus_pencarian">Clear search</string>
+    <string name="urutkan">Sort news</string>
+    <string name="urutan_terbaru">Newest</string>
+    <string name="urutan_terlama">Oldest</string>
+    <string name="urutan_tersingkat">Shortest read</string>
+    <string name="untukmu">For You</string>
+    <string name="katalis_berita">Catalysts &amp; Latest News</string>
+    <string name="lihat_semua">See All</string>
+    <string name="baca_analisis">Read Analysis</string>
+    <string name="notifikasi">Notifications</string>
+    <string name="notifikasi_baru">Notifications, there is new news</string>
+    <string name="sudah_disimpan">Saved to Collection</string>
+    <string name="belum_disimpan">Save to Collection</string>
+    <string name="alya_ai">Alya AI</string>
+    <string name="berita_kosong">No matching news</string>
+    <string name="berita_gagal">Couldn\'t load news</string>
+    <string name="reset_filter">Reset Filters</string>
+
+    <!-- Jelajahi dan Detail Berita -->
+    <string name="jelajahi_judul">Explore Market News</string>
+    <string name="semua">All</string>
+    <string name="unggulan">Featured</string>
+    <string name="menit_baca">%1$d min read</string>
+    <string name="baca_panduan">Read Full Guide</string>
+    <string name="kilas_berita">Latest News Flash</string>
+    <string name="tanya_ai">Ask AI</string>
+    <string name="tulis_berita">Write News</string>
+    <string name="oleh">By %1$s</string>
+    <string name="baca_sumber">Read original source</string>
+    <string name="sumber_tidak_bisa_dibuka">Couldn\'t open the source link</string>
+    <string name="bookmark">Bookmark</string>
+    <string name="menu_admin">ADMIN menu</string>
+    <string name="edit">Edit</string>
+    <string name="hapus">Delete</string>
+    <string name="hapus_berita_tanya">Delete this news?</string>
+    <string name="hapus_jurnal_tanya">Delete this journal?</string>
+    <string name="hapus_isi">This will be deleted for all users and removed from their Collections. Alya AI history is kept.</string>
+    <string name="berita_tidak_ada">News not found</string>
+    <string name="jurnal_tidak_ada">Journal not found</string>
+    <string name="konten_dihapus">This content has been deleted</string>
+
+    <!-- Jurnal dan Detail Jurnal -->
+    <string name="jurnal_judul">Market Analysis &amp; Intel Journal</string>
+    <string name="jurnal_edisi">Daily Journal • %1$s Edition • %2$s</string>
+    <string name="jurnal_jadwal">3 editions: Morning, Midday, Afternoon</string>
+    <string name="cari_jurnal">Search topics, tickers, or research themes</string>
+    <string name="semua_jurnal">All Journals</string>
+    <string name="tldr_ai">TL;DR AI Ready</string>
+    <string name="baca_jurnal">Read Journal</string>
+    <string name="koleksi_jurnal">Curated Journals</string>
+    <string name="lihat_arsip">View Archive</string>
+    <string name="baca">Read</string>
+    <string name="tulis_jurnal">Write Journal</string>
+    <string name="ringkas_ai">Summarize with AI</string>
+    <string name="jurnal_kosong">No matching journals</string>
+    <string name="jurnal_gagal">Couldn\'t load journals</string>
+    <string name="edisi">%1$s Edition</string>
+    <string name="edisi_pagi">Morning</string>
+    <string name="edisi_siang">Midday</string>
+    <string name="edisi_sore">Afternoon</string>
+    <string name="kategori_pasar_modal">Capital Market</string>
+    <string name="kategori_tech_global">Global Tech</string>
+
+    <!-- Form Berita dan Form Jurnal -->
+    <string name="edit_berita">Edit News</string>
+    <string name="edit_jurnal">Edit Journal</string>
+    <string name="judul">Title</string>
+    <string name="kategori">Category</string>
+    <string name="tag_opsional">Tag (optional)</string>
+    <string name="edisi_label">Edition</string>
+    <string name="ringkasan">Summary</string>
+    <string name="isi_berita">News content</string>
+    <string name="isi_jurnal">Journal content</string>
+    <string name="url_gambar">Image URL (optional)</string>
+    <string name="url_sumber">Source URL (optional)</string>
+    <string name="url_sampul">Cover URL (optional)</string>
+    <string name="petunjuk_judul">10–200 characters</string>
+    <string name="petunjuk_ringkasan">20–300 characters</string>
+    <string name="petunjuk_isi_berita">At least 100 characters</string>
+    <string name="petunjuk_isi_jurnal">At least 200 characters</string>
+    <string name="jadikan_berita_unggulan">Feature this news</string>
+    <string name="ket_berita_unggulan">Shown as a large card on Explore</string>
+    <string name="jadikan_jurnal_unggulan">Feature this journal</string>
+    <string name="ket_jurnal_unggulan">Shown at the top of the Journal tab</string>
+    <string name="publikasikan">Publish</string>
+    <string name="simpan_perubahan">Save Changes</string>
+    <string name="form_periksa">Check the highlighted fields</string>
+    <string name="galat_judul">Title must be 10–200 characters</string>
+    <string name="galat_kategori">Choose a category</string>
+    <string name="galat_tag">Tag can\'t exceed 50 characters</string>
+    <string name="galat_ringkasan">Summary must be 20–300 characters</string>
+    <string name="galat_isi">Content is still under %1$d characters</string>
+    <string name="galat_url">Enter an http or https URL, up to 500 characters</string>
+
+    <!-- Koleksi -->
+    <string name="tab_tersimpan">Saved</string>
+    <string name="tab_riwayat_ai">AI History</string>
+    <string name="tab_file_lokal">Local Files</string>
+    <string name="berita">News</string>
+    <string name="cari_koleksi">Search titles or notes</string>
+    <string name="disimpan_pada">Saved %1$s</string>
+    <string name="koleksi_kosong">Your collection is empty. Tap the bookmark icon on a news story or journal to save it.</string>
+    <string name="koleksi_tidak_cocok">No matching items</string>
+    <string name="koleksi_gagal">Couldn\'t load your collection</string>
+    <string name="muat_ulang">Reload</string>
+    <string name="simpan">Save</string>
+    <string name="catatan_opsional">Study note (optional)</string>
+    <string name="catatan_pribadi">Personal note</string>
+    <string name="catatan_kosong">No note yet</string>
+    <string name="galat_catatan">Note can\'t exceed 2000 characters</string>
+    <string name="bookmark_disimpan">Saved to Collection</string>
+    <string name="hapus_koleksi_tanya">Remove from Collection?</string>
+    <string name="hapus_koleksi_isi">Your personal note for this item will be deleted too.</string>
+    <string name="buka_konten">Open Original</string>
+    <string name="edit_catatan">Edit Note</string>
+    <string name="ekspor">Export</string>
+
+    <!-- Alya AI -->
+    <string name="disclaimer_banner">Alya AI answers are educational, not buy/sell recommendations. Always do your own research (DYOR).</string>
+    <string name="disclaimer_judul">Educational Disclaimer</string>
+    <string name="disclaimer_lengkap">Alya AI explanations are provided solely for education and financial literacy. They are NOT investment advice, buy/sell recommendations, price predictions, or professional financial advice. Financial decisions are entirely the user\'s responsibility (DYOR).</string>
+    <string name="konteks_berita">News context</string>
+    <string name="konteks_jurnal">Journal context</string>
+    <string name="tanya_alya">Ask Alya</string>
+    <string name="petunjuk_tanya">5–500 characters</string>
+    <string name="kirim">Send</string>
+    <string name="simpan_catatan">Save Note</string>
+    <string name="saran_jelaskan_berita">Explain this news</string>
+    <string name="saran_jelaskan_jurnal">Explain this journal</string>
+    <string name="saran_ringkas">Summarize (TL;DR)</string>
+    <string name="saran_dampak">What does it mean for beginners?</string>
+    <string name="saran_umum_1">What is IHSG?</string>
+    <string name="saran_umum_2">How do stocks differ from mutual funds?</string>
+    <string name="saran_umum_3">What is diversification?</string>
+
+    <!-- Riwayat AI -->
+    <string name="cari_riwayat">Search titles, questions, or answers</string>
+    <string name="riwayat_kosong">No history yet. Every Alya AI answer is saved here automatically.</string>
+    <string name="riwayat_tidak_cocok">No matching history</string>
+    <string name="riwayat_gagal">Couldn\'t load history</string>
+    <string name="riwayat_tidak_ada">Alya AI history not found</string>
+    <string name="detail_riwayat">AI History</string>
+    <string name="edit_riwayat">Edit History</string>
+    <string name="petunjuk_judul_riwayat">3–120 characters</string>
+    <string name="hapus_riwayat_tanya">Delete this history?</string>
+    <string name="hapus_riwayat_isi">The question, answer, and note will be deleted. Files you already exported are kept.</string>
+    <string name="pertanyaan">Question</string>
+    <string name="jawaban_alya">Alya AI answer</string>
+    <string name="konten_asal">Original content</string>
+
+    <!-- Ekspor -->
+    <string name="nama_file">File name</string>
+    <string name="petunjuk_nama_file">1–60 characters</string>
+    <string name="galat_nama_file">1–60 characters, without / \\ : * \? \" &lt; &gt; |</string>
+    <string name="ekspor_tanggal">Export date</string>
+    <string name="ringkasan_konten">Content summary</string>
+    <string name="ekspor_tersimpan">Saved: %1$s</string>
+    <string name="galat_ruang">Less than 5 MB of storage left. Export cancelled.</string>
+    <string name="galat_ekspor">Couldn\'t create the file. Please try again.</string>
+
+    <!-- File Lokal -->
+    <string name="buka">Open</string>
+    <string name="cari_file">Search file names</string>
+    <string name="file_keterangan">Stored on this device · opens without internet</string>
+    <string name="file_kosong">No files yet. Tap Export on an Alya AI answer or a saved item to create one.</string>
+    <string name="file_tidak_cocok">No matching files</string>
+    <string name="menu_file">File menu</string>
+    <string name="ganti_nama">Rename</string>
+    <string name="galat_nama_dipakai">That file name is already used</string>
+    <string name="galat_ganti_nama">Couldn\'t rename the file</string>
+    <string name="hapus_file_tanya">Delete this file?</string>
+    <string name="hapus_file_isi">%1$s will be deleted from this device and can\'t be recovered.</string>
+    <string name="file_dihapus">File deleted</string>
+    <string name="galat_hapus_file">Couldn\'t delete the file</string>
+    <string name="file_rusak">The file is damaged or missing</string>
+    <string name="halaman_pdf">Page %1$d of %2$d</string>
+
+    <!-- Profil -->
+    <string name="edit_profil">Edit Profile</string>
+    <string name="email_tetap">Email can\'t be changed</string>
+    <string name="minat_kategori">Interest categories</string>
+    <string name="profil_disimpan">Profile updated</string>
+    <string name="analisis_pasar">Market Analysis</string>
+    <string name="analisis_jumlah">Saved Alya AI analyses: %1$s</string>
+    <string name="lihat">View</string>
+    <string name="preferensi_keamanan">Preferences &amp; Security</string>
+    <string name="keamanan_akun">Account Security</string>
+    <string name="keamanan_sub">Change password, biometrics, delete account</string>
+    <string name="alert_berita">Market News Alerts</string>
+    <string name="alert_sub">Notifications for news that match your interests</string>
+    <string name="tema_tampilan">Theme</string>
+    <string name="tema_gelap">Dark</string>
+    <string name="tema_terang">Light</string>
+    <string name="tema_sistem">Follow System</string>
+    <string name="pengaturan_alya">AI Assistant Settings (Alya AI)</string>
+    <string name="gaya_jawaban">Answer style</string>
+    <string name="gaya_sekarang">Answer style: %1$s</string>
+    <string name="gaya_ringkas">Concise</string>
+    <string name="gaya_detail">Detailed</string>
+    <string name="bahasa_aplikasi">App Language</string>
+    <string name="bahasa_indonesia">Bahasa Indonesia</string>
+    <string name="bahasa_english">English</string>
+    <string name="pusat_bantuan">Help Center &amp; Market Education</string>
+    <string name="versi">RuangPasar v%1$s</string>
+
+    <!-- Pusat Bantuan -->
+    <string name="cari_bantuan">Search questions or terms</string>
+    <string name="bantuan_faq">Frequently Asked Questions</string>
+    <string name="bantuan_istilah">Basic Capital Market Terms</string>
+    <string name="bantuan_kosong">No matching questions or terms</string>
+    <string name="bantuan_gagal">Couldn\'t read the help content</string>
+
+    <!-- Keamanan Akun -->
+    <string name="ubah_sandi">Change Password</string>
+    <string name="ubah_sandi_sub">Other devices will need to log in again</string>
+    <string name="sandi_lama">Current password</string>
+    <string name="sandi_baru">New password</string>
+    <string name="sandi_diubah">Password changed</string>
+    <string name="kunci_biometrik">Biometric App Lock</string>
+    <string name="kunci_biometrik_sub">Ask for fingerprint, face, or device PIN when the app opens</string>
+    <string name="kunci_tidak_didukung">Not available. Set up a fingerprint, face, or PIN in Android Settings first.</string>
+    <string name="kunci_judul">Unlock RuangPasar</string>
+    <string name="kunci_subjudul">Confirm it\'s you</string>
+    <string name="kunci_layar">RuangPasar is locked</string>
+    <string name="kunci_buka">Unlock</string>
+    <string name="kunci_hilang">Your device screen lock has been turned off. Log out, then log in again to open the app.</string>
+    <string name="hapus_akun">Delete Account</string>
+    <string name="hapus_akun_sub">Permanently deletes your account, collection, and Alya AI history</string>
+    <string name="hapus_akun_tanya">Delete account permanently?</string>
+    <string name="hapus_akun_isi">Your account, collection, notes, Alya AI history, and all exported files on this device will be deleted. This can\'t be undone.</string>
+    <string name="akun_dihapus">Account deleted</string>
+
+    <!-- Waktu relatif -->
+    <string name="waktu_baru_saja">Just now</string>
+    <string name="waktu_menit">%1$dm ago</string>
+    <string name="waktu_jam">%1$dh ago</string>
+    <string name="waktu_hari">%1$dd ago</string>
+
+    <!-- Bottom Navigation -->
+    <string name="tab_beranda">Home</string>
+    <string name="tab_jelajahi">Explore</string>
+    <string name="tab_koleksi">Collection</string>
+    <string name="tab_jurnal">Journal</string>
+    <string name="tab_profil">Profile</string>
+
+    <!-- Sesi -->
+    <string name="sesi_berakhir">Session expired, please log in again</string>
+    <string name="keluar_akun">Log Out</string>
+    <string name="keluar_tanya">Log out of your account?</string>
+    <string name="keluar_isi">You\'ll need to log in again to open news and journals.</string>
+    <string name="keluar">Log Out</string>
+    <string name="batal">Cancel</string>
+
+    <!-- Pesan dari backend -->
+    <string name="server_login_salah">Wrong email or password</string>
+    <string name="server_login_batas">Too many login attempts, try again in 1 minute</string>
+    <string name="server_email_terdaftar">Email is already registered</string>
+    <string name="server_admin_google">ADMIN accounts can only log in with email and password</string>
+    <string name="server_google_tidak_valid">Invalid Google token</string>
+    <string name="server_data_tidak_valid">The submitted data isn\'t valid</string>
+    <string name="server_galat">Something went wrong on the server</string>
+    <string name="server_tanpa_akses">You don\'t have access to this feature</string>
+    <string name="server_sandi_lama_salah">Current password is incorrect</string>
+    <string name="server_sandi_salah">Wrong password</string>
+    <string name="server_admin_hapus">ADMIN accounts can\'t be deleted from the app</string>
+    <string name="server_berita_dihapus">News deleted</string>
+    <string name="server_jurnal_dihapus">Journal deleted</string>
+    <string name="server_koleksi_dihapus">Removed from Collection</string>
+    <string name="server_koleksi_ada">This item is already in your Collection</string>
+    <string name="server_koleksi_tidak_ada">Collection item not found</string>
+    <string name="server_konten_tidak_ada">Content not found</string>
+    <string name="server_alya_gagal">Alya AI isn\'t available right now. Please try again.</string>
+    <string name="server_alya_batas">You\'ve reached the limit of 20 Alya AI questions per hour. Try again later.</string>
+    <string name="server_riwayat_dihapus">History deleted</string>
+</resources>

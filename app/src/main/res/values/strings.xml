@@ -84,7 +84,9 @@
     <!-- Beranda (mockup USER 5, REQ-14) -->
     <string name="selamat_datang">Selamat datang, %1$s</string>
     <string name="berita_hari_ini">berita hari ini</string>
-    <string name="jurnal_hari_ini">jurnal hari ini</string>
+    <plurals name="jurnal_hari_ini">
+        <item quantity="other">jurnal hari ini</item>
+    </plurals>
     <string name="cari_berita">Cari berita, emiten, atau topik</string>
     <string name="cari_suara">Cari dengan suara</string>
     <string name="cari_suara_petunjuk">Sebutkan berita yang dicari</string>
@@ -129,7 +131,7 @@
     <string name="hapus_isi">Konten ini akan dihapus untuk semua pengguna dan juga hilang dari Koleksi mereka. Riwayat Alya AI tetap tersimpan.</string>
     <string name="berita_tidak_ada">Berita tidak ditemukan</string>
     <string name="jurnal_tidak_ada">Jurnal tidak ditemukan</string>
-    <string name="detail_gagal">Konten belum bisa dimuat</string>
+    <string name="konten_dihapus">Konten telah dihapus</string>
 
     <!-- Jurnal dan Detail Jurnal (REQ-27 sampai REQ-31, REQ-34) -->
     <string name="jurnal_judul">Jurnal Analisis &amp; Intel Pasar</string>
@@ -267,7 +269,7 @@
     <string name="file_rusak">File rusak atau tidak ditemukan</string>
     <string name="halaman_pdf">Halaman %1$d dari %2$d</string>
 
-    <!-- Profil (REQ-64, REQ-65, REQ-71, REQ-74) -->
+    <!-- Profil (REQ-64, REQ-65, REQ-70, REQ-71, REQ-74) -->
     <string name="edit_profil">Edit Profil</string>
     <string name="email_tetap">Email tidak dapat diubah</string>
     <string name="minat_kategori">Kategori minat</string>
@@ -282,6 +284,8 @@
     <string name="alert_sub">Notifikasi berita sesuai minat</string>
     <string name="tema_tampilan">Tema Tampilan</string>
     <string name="tema_gelap">Gelap</string>
+    <string name="tema_terang">Terang</string>
+    <string name="tema_sistem">Ikuti Sistem</string>
     <string name="pengaturan_alya">Pengaturan Asisten AI (Alya AI)</string>
     <string name="gaya_jawaban">Gaya jawaban</string>
     <string name="gaya_sekarang">Gaya jawaban: %1$s</string>
@@ -289,8 +293,16 @@
     <string name="gaya_detail">Detail</string>
     <string name="bahasa_aplikasi">Bahasa Aplikasi</string>
     <string name="bahasa_indonesia">Bahasa Indonesia</string>
+    <string name="bahasa_english">English</string>
     <string name="pusat_bantuan">Pusat Bantuan &amp; Edukasi Pasar</string>
     <string name="versi">RuangPasar v%1$s</string>
+
+    <!-- Pusat Bantuan (REQ-72). Isinya ada di assets/help_center.json. -->
+    <string name="cari_bantuan">Cari pertanyaan atau istilah</string>
+    <string name="bantuan_faq">Pertanyaan Umum (FAQ)</string>
+    <string name="bantuan_istilah">Istilah Dasar Pasar Modal</string>
+    <string name="bantuan_kosong">Tidak ada pertanyaan atau istilah yang cocok</string>
+    <string name="bantuan_gagal">Isi bantuan tidak bisa dibaca</string>
 
     <!-- Keamanan Akun (REQ-66, REQ-67, REQ-73) -->
     <string name="ubah_sandi">Ubah Kata Sandi</string>
@@ -332,4 +344,27 @@
     <string name="keluar_isi">Kamu perlu masuk lagi untuk membuka berita dan jurnal.</string>
     <string name="keluar">Keluar</string>
     <string name="batal">Batal</string>
+
+    <!-- Pesan dari backend (REQ-70). Teksnya sama persis dengan yang dikirim server, supaya bisa
+         dicocokkan lalu ditampilkan dalam English. Lihat util/Teks.kt. -->
+    <string name="server_login_salah">Email atau kata sandi salah</string>
+    <string name="server_login_batas">Terlalu banyak percobaan login, coba lagi dalam 1 menit</string>
+    <string name="server_email_terdaftar">Email sudah terdaftar</string>
+    <string name="server_admin_google">Akun ADMIN hanya dapat masuk dengan email dan kata sandi</string>
+    <string name="server_google_tidak_valid">Token Google tidak valid</string>
+    <string name="server_data_tidak_valid">Data yang dikirim tidak valid</string>
+    <string name="server_galat">Terjadi kesalahan pada server</string>
+    <string name="server_tanpa_akses">Anda tidak memiliki akses ke fitur ini</string>
+    <string name="server_sandi_lama_salah">Kata sandi lama salah</string>
+    <string name="server_sandi_salah">Kata sandi salah</string>
+    <string name="server_admin_hapus">Akun ADMIN tidak dapat dihapus dari aplikasi</string>
+    <string name="server_berita_dihapus">Berita berhasil dihapus</string>
+    <string name="server_jurnal_dihapus">Jurnal berhasil dihapus</string>
+    <string name="server_koleksi_dihapus">Berhasil dihapus dari Koleksi</string>
+    <string name="server_koleksi_ada">Konten ini sudah ada di Koleksi Anda</string>
+    <string name="server_koleksi_tidak_ada">Koleksi tidak ditemukan</string>
+    <string name="server_konten_tidak_ada">Konten tidak ditemukan</string>
+    <string name="server_alya_gagal">Alya AI sedang tidak tersedia. Silakan coba lagi.</string>
+    <string name="server_alya_batas">Batas 20 pertanyaan ke Alya AI per jam sudah tercapai. Coba lagi nanti.</string>
+    <string name="server_riwayat_dihapus">Riwayat berhasil dihapus</string>
 </resources>

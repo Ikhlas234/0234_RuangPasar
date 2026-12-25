@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,9 +49,9 @@ import com.ikhlas234.ruangpasar.ui.screen.komponen.KartuBerita
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KartuShimmer
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KeadaanKosong
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KolomPencarian
+import com.ikhlas234.ruangpasar.ui.theme.Aksen
 import com.ikhlas234.ruangpasar.ui.theme.ChipAktif
 import com.ikhlas234.ruangpasar.ui.theme.DiAtasChipAktif
-import com.ikhlas234.ruangpasar.ui.theme.HijauLime
 import com.ikhlas234.ruangpasar.ui.theme.LatarSambutan
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.ui.theme.TeksSambutan
@@ -138,7 +139,7 @@ private fun BarisJudul(pengguna: PenggunaSesi?, adaBaru: Boolean, bukaNotifikasi
             )
         }
         IconButton(onClick = bukaNotifikasi) {
-            BadgedBox(badge = { if (adaBaru) Badge(containerColor = HijauLime) }) {
+            BadgedBox(badge = { if (adaBaru) Badge(containerColor = Aksen) }) {
                 Icon(
                     painterResource(R.drawable.ic_lonceng),
                     stringResource(if (adaBaru) R.string.notifikasi_baru else R.string.notifikasi),
@@ -174,7 +175,7 @@ private fun KartuSambutan(pengguna: PenggunaSesi?, state: HomeUiState) {
         )
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             JumlahHariIni(state.beritaHariIni, stringResource(R.string.berita_hari_ini))
-            JumlahHariIni(state.jurnalHariIni, stringResource(R.string.jurnal_hari_ini))
+            JumlahHariIni(state.jurnalHariIni, pluralStringResource(R.plurals.jurnal_hari_ini, state.jurnalHariIni ?: 0))
         }
     }
 }
@@ -186,7 +187,7 @@ private fun JumlahHariIni(jumlah: Int?, label: String) {
             jumlah?.toString() ?: "–",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = HijauLime,
+            color = Aksen,
             modifier = Modifier.alignByBaseline(),
         )
         Text(label, fontSize = 12.sp, color = TeksSambutan, modifier = Modifier.padding(start = 6.dp).alignByBaseline())

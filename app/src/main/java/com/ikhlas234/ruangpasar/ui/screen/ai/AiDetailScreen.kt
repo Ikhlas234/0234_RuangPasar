@@ -52,6 +52,7 @@ import com.ikhlas234.ruangpasar.ui.theme.TeksPeringatan
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.ui.viewmodel.AiDetailViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.DetailRiwayatState
+import com.ikhlas234.ruangpasar.util.Teks
 import com.ikhlas234.ruangpasar.util.Waktu
 
 // Detail Riwayat AI, rute ai_detail/{id} (REQ-52, REQ-53)
@@ -84,7 +85,7 @@ fun AiDetailScreen(vm: AiDetailViewModel, kembali: () -> Unit, bukaKonten: (Kunc
                         Bagian(R.string.pertanyaan) { IsiArtikel(r.userPrompt.orEmpty()) }
                         Bagian(R.string.jawaban_alya) { JawabanAlya(r.aiAnswer.orEmpty()) }
                         Text(
-                            r.disclaimer.orEmpty(),
+                            Teks.Isi(r.disclaimer.orEmpty()).baca(LocalContext.current),
                             fontSize = 12.sp,
                             lineHeight = 18.sp,
                             color = TeksPeringatan,

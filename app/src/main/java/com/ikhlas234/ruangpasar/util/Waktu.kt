@@ -13,12 +13,12 @@ object Waktu {
     private val WIB: ZoneId = ZoneId.of("Asia/Jakarta")
 
     // REQ-14: 'Selasa, 24 Nov 2026'
-    fun hariIni(sekarang: Instant = Instant.now(), bahasa: Locale = Locale.forLanguageTag("id-ID")): String =
+    fun hariIni(sekarang: Instant = Instant.now(), bahasa: Locale = bahasaAplikasi()): String =
         format(sekarang, "EEEE, d MMM yyyy", bahasa)
 
     // REQ-20, REQ-29: '24 Nov 2026'
     fun tanggal(iso: String): String = try {
-        format(Instant.parse(iso), "d MMM yyyy", Locale.forLanguageTag("id-ID"))
+        format(Instant.parse(iso), "d MMM yyyy", bahasaAplikasi())
     } catch (e: DateTimeParseException) {
         ""
     }
@@ -36,7 +36,7 @@ object Waktu {
             selisih.toHours() < 1 -> Teks.Sumber(R.string.waktu_menit, selisih.toMinutes())
             selisih.toDays() < 1 -> Teks.Sumber(R.string.waktu_jam, selisih.toHours())
             selisih.toDays() <= 7 -> Teks.Sumber(R.string.waktu_hari, selisih.toDays())
-            else -> Teks.Isi(format(waktu, "d MMM yyyy", Locale.forLanguageTag("id-ID")))
+            else -> Teks.Isi(format(waktu, "d MMM yyyy", bahasaAplikasi()))
         }
     }
 

@@ -51,6 +51,7 @@ import com.ikhlas234.ruangpasar.ui.screen.collection.CollectionScreen
 import com.ikhlas234.ruangpasar.ui.screen.collection.SubTabKoleksi
 import com.ikhlas234.ruangpasar.ui.screen.explore.ExploreScreen
 import com.ikhlas234.ruangpasar.ui.screen.file.LocalFileViewerScreen
+import com.ikhlas234.ruangpasar.ui.screen.help.HelpCenterScreen
 import com.ikhlas234.ruangpasar.ui.screen.home.HomeScreen
 import com.ikhlas234.ruangpasar.ui.screen.journal.JournalDetailScreen
 import com.ikhlas234.ruangpasar.ui.screen.journal.JournalFormScreen
@@ -92,7 +93,9 @@ import com.ikhlas234.ruangpasar.ui.viewmodel.PabrikViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.PesanAuth
 import com.ikhlas234.ruangpasar.ui.viewmodel.ProfileViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.SecurityViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.SettingsViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.TujuanAuth
+import com.ikhlas234.ruangpasar.util.Teks
 import kotlinx.coroutines.launch
 
 // Nama rute mengikuti SRS Tabel 4.1.
@@ -109,6 +112,7 @@ object Rute {
     const val PROFILE = "profile"
     const val EDIT_PROFILE = "edit_profile"
     const val SECURITY = "security"
+    const val HELP_CENTER = "help_center"
     const val NEWS_DETAIL = "news_detail/{id}"
     const val JOURNAL_DETAIL = "journal_detail/{id}"
 
@@ -142,7 +146,7 @@ private enum class Tab(val rute: String, @StringRes val label: Int, @DrawableRes
 }
 
 @Composable
-fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
+fun RuangPasarNavHost(pengaturan: SettingsViewModel, nav: NavHostController = rememberNavController()) {
     // Dibuat di tingkat Activity supaya isian Daftar Akun bertahan di langkah 1 dan 2.
     val vm: AuthViewModel = viewModel(factory = PabrikViewModel)
     val state by vm.state.collectAsStateWithLifecycle()
@@ -349,6 +353,7 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                 TampilkanPesan(pesan, snackbar, profil::pesanSudahTampil, profil::muat)
                 ProfileScreen(
                     profil,
+                    pengaturan,
                     sedangKeluar = state.sedangProses,
                     edit = { nav.navigate(Rute.EDIT_PROFILE) { launchSingleTop = true } },
                     // REQ-64: 'Lihat' membuka Koleksi pada sub-tab Riwayat AI.
@@ -359,6 +364,7 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                         }
                     },
                     keamanan = { nav.navigate(Rute.SECURITY) { launchSingleTop = true } },
+                    bantuan = { nav.navigate(Rute.HELP_CENTER) { launchSingleTop = true } },
                     menyusul = menyusul,
                     keluar = vm::keluar,
                 )
@@ -380,8 +386,9 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
                 val s by keamanan.state.collectAsStateWithLifecycle()
                 TampilkanPesan(s.pesan, snackbar, keamanan::pesanSudahTampil, keamanan::muat)
                 LaunchedEffect(s.akunTerhapus) { if (s.akunTerhapus) vm.akunDihapus() }
-                SecurityScreen(keamanan) { nav.popBackStack() }
+                SecurityScreen(keamanan, pengaturan) { nav.popBackStack() }
             }
+            composable(Rute.HELP_CENTER) { HelpCenterScreen(viewModel(factory = PabrikViewModel)) { nav.popBackStack() } }
         }
         }
     }
@@ -389,12 +396,13 @@ fun RuangPasarNavHost(nav: NavHostController = rememberNavController()) {
 
 // 3.2.2: setelah dihapus, kembali ke daftar lalu tampilkan Snackbar.
 @Composable
-private fun SetelahDihapus(pesan: String?, snackbar: SnackbarHostState, kembali: () -> Unit) {
+private fun SetelahDihapus(pesan: Teks?, snackbar: SnackbarHostState, kembali: () -> Unit) {
     val lingkup = rememberCoroutineScope()
+    val context = LocalContext.current
     LaunchedEffect(pesan) {
         if (pesan == null) return@LaunchedEffect
         kembali()
-        lingkup.launch { snackbar.showSnackbar(pesan) }
+        lingkup.launch { snackbar.showSnackbar(pesan.baca(context)) }
     }
 }
 

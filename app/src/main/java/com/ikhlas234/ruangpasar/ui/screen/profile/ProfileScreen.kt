@@ -1,6 +1,7 @@
 package com.ikhlas234.ruangpasar.ui.screen.profile
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,32 +54,39 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.ikhlas234.ruangpasar.BuildConfig
 import com.ikhlas234.ruangpasar.R
+import com.ikhlas234.ruangpasar.data.repository.BahasaAplikasi
+import com.ikhlas234.ruangpasar.data.repository.TemaAplikasi
+import com.ikhlas234.ruangpasar.ui.theme.Aksen
 import com.ikhlas234.ruangpasar.ui.theme.ChipAktif
 import com.ikhlas234.ruangpasar.ui.theme.DiAtasChipAktif
-import com.ikhlas234.ruangpasar.ui.theme.HijauLime
 import com.ikhlas234.ruangpasar.ui.theme.MerahDestruktif
 import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.ui.viewmodel.ProfileViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.SettingsViewModel
 import com.ikhlas234.ruangpasar.util.ValidasiAkun
 
-// Layar 12 mockup USER dan A9 ADMIN, rute profile (REQ-64, REQ-71, REQ-74)
+// Layar 12 mockup USER dan A9 ADMIN, rute profile (REQ-64, REQ-70, REQ-71, REQ-74)
 @Composable
 fun ProfileScreen(
     vm: ProfileViewModel,
+    pengaturan: SettingsViewModel,
     sedangKeluar: Boolean,
     edit: () -> Unit,
     lihatAnalisis: () -> Unit,
     keamanan: () -> Unit,
+    bantuan: () -> Unit,
     menyusul: () -> Unit,
     keluar: () -> Unit,
 ) {
     val profil by vm.profil.collectAsStateWithLifecycle()
     val pengguna by vm.pengguna.collectAsStateWithLifecycle()
     val jumlah by vm.jumlahAnalisis.collectAsStateWithLifecycle()
-    val gaya by vm.gayaJawaban.collectAsStateWithLifecycle()
+    val gaya by pengaturan.gayaJawaban.collectAsStateWithLifecycle()
+    val tema by pengaturan.tema.collectAsStateWithLifecycle()
+    val bahasa by pengaturan.bahasa.collectAsStateWithLifecycle()
     var tanyaKeluar by rememberSaveable { mutableStateOf(false) }
-    var pilihGaya by rememberSaveable { mutableStateOf(false) }
+    var dialog by rememberSaveable { mutableStateOf<Pilihan?>(null) }
     LaunchedEffect(Unit) { vm.muat() }
 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -95,7 +103,7 @@ fun ProfileScreen(
             KartuPengguna(pengguna?.nama.orEmpty(), pengguna?.email.orEmpty(), pengguna?.role.orEmpty(), profil?.avatarUrl)
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth().background(PermukaanKartu, RoundedCornerShape(12.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_alya), null, tint = HijauLime)
+                Icon(painterResource(R.drawable.ic_alya), null, tint = Aksen)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(stringResource(R.string.analisis_pasar), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
                     Text(stringResource(R.string.analisis_jumlah, jumlah?.toString() ?: "–"), fontSize = 12.sp, color = TeksRedup)
@@ -104,13 +112,13 @@ fun ProfileScreen(
                     Text(stringResource(R.string.lihat))
                 }
             }
-            Text(stringResource(R.string.preferensi_keamanan), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = HijauLime, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
+            Text(stringResource(R.string.preferensi_keamanan), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Aksen, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
             BarisMenu(R.drawable.ic_perisai, stringResource(R.string.keamanan_akun), stringResource(R.string.keamanan_sub), keamanan)
             BarisMenu(R.drawable.ic_lonceng, stringResource(R.string.alert_berita), stringResource(R.string.alert_sub), menyusul)
-            BarisMenu(R.drawable.ic_tema, stringResource(R.string.tema_tampilan), stringResource(R.string.tema_gelap), menyusul)
-            BarisMenu(R.drawable.ic_alya, stringResource(R.string.pengaturan_alya), stringResource(R.string.gaya_sekarang, stringResource(labelGaya(gaya))), { pilihGaya = true })
-            BarisMenu(R.drawable.ic_bahasa, stringResource(R.string.bahasa_aplikasi), stringResource(R.string.bahasa_indonesia), menyusul)
-            BarisMenu(R.drawable.ic_bantuan, stringResource(R.string.pusat_bantuan), null, menyusul)
+            BarisMenu(R.drawable.ic_tema, stringResource(R.string.tema_tampilan), tema?.let { stringResource(labelTema(it)) }, { dialog = Pilihan.TEMA })
+            BarisMenu(R.drawable.ic_alya, stringResource(R.string.pengaturan_alya), stringResource(R.string.gaya_sekarang, stringResource(labelGaya(gaya))), { dialog = Pilihan.GAYA })
+            BarisMenu(R.drawable.ic_bahasa, stringResource(R.string.bahasa_aplikasi), bahasa?.let { stringResource(labelBahasa(it)) }, { dialog = Pilihan.BAHASA })
+            BarisMenu(R.drawable.ic_bantuan, stringResource(R.string.pusat_bantuan), null, bantuan)
             Spacer(Modifier.height(20.dp))
             Button(
                 onClick = { tanyaKeluar = true },
@@ -132,28 +140,52 @@ fun ProfileScreen(
         confirmButton = { TextButton(onClick = { tanyaKeluar = false; keluar() }) { Text(stringResource(R.string.keluar), color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = { tanyaKeluar = false }) { Text(stringResource(R.string.batal)) } },
     )
-    // REQ-71: gaya jawaban Alya AI
-    if (pilihGaya) AlertDialog(
-        onDismissRequest = { pilihGaya = false },
-        title = { Text(stringResource(R.string.gaya_jawaban)) },
+    val tutup = { dialog = null }
+    when (dialog) {
+        Pilihan.TEMA -> DialogPilihan(R.string.tema_tampilan, TemaAplikasi.entries, tema, ::labelTema, pengaturan::pilihTema, tutup)
+        Pilihan.BAHASA -> DialogPilihan(R.string.bahasa_aplikasi, BahasaAplikasi.entries, bahasa, ::labelBahasa, pengaturan::pilihBahasa, tutup)
+        Pilihan.GAYA -> DialogPilihan(R.string.gaya_jawaban, listOf("RINGKAS", "DETAIL"), gaya, ::labelGaya, pengaturan::pilihGaya, tutup)
+        null -> Unit
+    }
+}
+
+// Tabel 4.1: tema, bahasa, dan gaya jawaban Alya AI dipilih melalui dialog (REQ-70, REQ-71).
+private enum class Pilihan { TEMA, BAHASA, GAYA }
+
+private fun labelGaya(kode: String?) = if (kode == "DETAIL") R.string.gaya_detail else R.string.gaya_ringkas
+
+private fun labelTema(tema: TemaAplikasi) = when (tema) {
+    TemaAplikasi.GELAP -> R.string.tema_gelap
+    TemaAplikasi.TERANG -> R.string.tema_terang
+    TemaAplikasi.SISTEM -> R.string.tema_sistem
+}
+
+private fun labelBahasa(bahasa: BahasaAplikasi) = when (bahasa) {
+    BahasaAplikasi.INDONESIA -> R.string.bahasa_indonesia
+    BahasaAplikasi.ENGLISH -> R.string.bahasa_english
+}
+
+@Composable
+private fun <T> DialogPilihan(@StringRes judul: Int, pilihan: List<T>, terpilih: T?, label: (T) -> Int, pilih: (T) -> Unit, tutup: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = tutup,
+        title = { Text(stringResource(judul)) },
         text = {
             Column {
-                listOf("RINGKAS", "DETAIL").forEach { kode ->
+                pilihan.forEach { p ->
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(gaya == kode, role = Role.RadioButton) { vm.pilihGaya(kode); pilihGaya = false },
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(p == terpilih, role = Role.RadioButton) { tutup(); pilih(p) },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = gaya == kode, onClick = null)
-                        Text(stringResource(labelGaya(kode)), Modifier.padding(start = 12.dp))
+                        RadioButton(selected = p == terpilih, onClick = null)
+                        Text(stringResource(label(p)), Modifier.padding(start = 12.dp))
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { pilihGaya = false }) { Text(stringResource(R.string.tutup)) } },
+        confirmButton = { TextButton(onClick = tutup) { Text(stringResource(R.string.tutup)) } },
     )
 }
-
-private fun labelGaya(kode: String?) = if (kode == "DETAIL") R.string.gaya_detail else R.string.gaya_ringkas
 
 // REQ-64: foto Google bila ada, selain itu inisial nama
 @Composable

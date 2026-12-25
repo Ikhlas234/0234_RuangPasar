@@ -1,5 +1,6 @@
 package com.ikhlas234.ruangpasar.ui.viewmodel
 
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
@@ -27,7 +28,7 @@ val PabrikViewModel = viewModelFactory {
         val berita = rute.get<String>("newsId")?.toLongOrNull()?.let { KunciKonten(JenisKonten.BERITA, it) }
         val jurnal = rute.get<String>("journalId")?.toLongOrNull()?.let { KunciKonten(JenisKonten.JURNAL, it) }
         val mode = if (rute.get<String>("mode") == ModeAlya.RINGKAS.name) ModeAlya.RINGKAS else ModeAlya.TANYA
-        with(aplikasi()) { AiViewModel(berita ?: jurnal, mode, getString(R.string.saran_ringkas), aiRepository, newsRepository, journalRepository) }
+        with(aplikasi()) { AiViewModel(berita ?: jurnal, mode, ContextCompat.getContextForLanguage(this).getString(R.string.saran_ringkas), aiRepository, newsRepository, journalRepository) }
     }
     initializer { HistoryViewModel(aplikasi().aiRepository) }
     initializer { AiDetailViewModel(idDariRute(), aplikasi().aiRepository) }
@@ -36,7 +37,9 @@ val PabrikViewModel = viewModelFactory {
     initializer { ProfileViewModel(aplikasi().profileRepository, aplikasi().aiRepository) }
     initializer { EditProfileViewModel(aplikasi().profileRepository) }
     initializer { SecurityViewModel(aplikasi().profileRepository) }
-    initializer { LockViewModel(aplikasi().profileRepository) }
+    initializer { LockViewModel(aplikasi().settingsRepository, aplikasi().authRepository.pengguna) }
+    initializer { SettingsViewModel(aplikasi().settingsRepository) }
+    initializer { HelpViewModel(aplikasi().helpRepository, aplikasi().settingsRepository.bahasa) }
     initializer { JournalDetailViewModel(idDariRute(), aplikasi().journalRepository) }
 }
 

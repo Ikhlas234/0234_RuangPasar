@@ -2,7 +2,9 @@ package com.ikhlas234.ruangpasar.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ikhlas234.ruangpasar.data.repository.ProfileRepository
+import com.ikhlas234.ruangpasar.data.local.PenggunaSesi
+import com.ikhlas234.ruangpasar.data.repository.SettingsRepository
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +15,7 @@ enum class StatusKunci { MEMERIKSA, TERKUNCI, TERBUKA }
 
 // REQ-67: konten tidak ditampilkan sebelum autentikasi berhasil. Terkunci saat aplikasi dibuka,
 // dan saat dibuka lagi setelah lebih dari satu menit di latar belakang.
-class LockViewModel(private val profile: ProfileRepository) : ViewModel() {
+class LockViewModel(private val settings: SettingsRepository, private val pengguna: Flow<PenggunaSesi?>) : ViewModel() {
 
     private val _status = MutableStateFlow(StatusKunci.MEMERIKSA)
     val status: StateFlow<StatusKunci> = _status.asStateFlow()
@@ -24,17 +26,17 @@ class LockViewModel(private val profile: ProfileRepository) : ViewModel() {
         viewModelScope.launch {
             _status.value = if (perluKunci()) StatusKunci.TERKUNCI else StatusKunci.TERBUKA
             // Sesi berakhir atau logout: tidak ada lagi yang perlu dilindungi.
-            profile.pengguna.collect {
+            pengguna.collect {
                 if (it != null) return@collect
                 // Sakelar baru dimatikan setelah sesi benar-benar terhapus, supaya kunci tidak bisa dilewati.
-                if (kunciHilang) profile.aturKunciBiometrik(false)
+                if (kunciHilang) settings.aturKunciBiometrik(false)
                 kunciHilang = false
                 _status.value = StatusKunci.TERBUKA
             }
         }
     }
 
-    private suspend fun perluKunci() = profile.kunciBiometrik.first() && profile.pengguna.first() != null
+    private suspend fun perluKunci() = settings.kunciBiometrik.first() && pengguna.first() != null
 
     fun berhasil() {
         _status.value = StatusKunci.TERBUKA

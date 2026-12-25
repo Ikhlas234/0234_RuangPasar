@@ -36,6 +36,7 @@ import com.ikhlas234.ruangpasar.ui.screen.komponen.KerangkaDetail
 import com.ikhlas234.ruangpasar.ui.screen.komponen.bukaTautan
 import com.ikhlas234.ruangpasar.ui.screen.komponen.konteks
 import com.ikhlas234.ruangpasar.ui.screen.komponen.sudahDisimpan
+import com.ikhlas234.ruangpasar.ui.screen.komponen.warnaTombolUtama
 import com.ikhlas234.ruangpasar.ui.theme.TeksAbuTerang
 import com.ikhlas234.ruangpasar.ui.viewmodel.NewsDetailViewModel
 import com.ikhlas234.ruangpasar.util.Waktu
@@ -84,7 +85,7 @@ fun NewsDetailScreen(vm: NewsDetailViewModel, admin: Boolean, kembali: () -> Uni
                 Icon(painterResource(if (tersimpan) R.drawable.ic_bookmark_isi else R.drawable.ic_bookmark), null, Modifier.size(18.dp))
                 Text(stringResource(R.string.bookmark), modifier = Modifier.padding(start = 8.dp))
             }
-            Button(onClick = { tanyaAlya(konten, ModeAlya.TANYA) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {
+            Button(onClick = { tanyaAlya(konten, ModeAlya.TANYA) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape, colors = warnaTombolUtama()) {
                 Icon(painterResource(R.drawable.ic_alya), null, Modifier.size(18.dp))
                 Text(stringResource(R.string.tanya_ai), modifier = Modifier.padding(start = 8.dp))
             }

@@ -38,7 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ikhlas234.ruangpasar.R
-import com.ikhlas234.ruangpasar.ui.theme.HijauLime
+import com.ikhlas234.ruangpasar.ui.theme.Aksen
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 
 // Kerangka Detail Berita dan Detail Jurnal: tombol kembali, bookmark, menu ADMIN (Edit/Hapus), dan isi yang bisa digulir.
@@ -71,7 +71,7 @@ fun KerangkaDetail(
                     Icon(
                         painterResource(if (tersimpan) R.drawable.ic_bookmark_isi else R.drawable.ic_bookmark),
                         stringResource(if (tersimpan) R.string.sudah_disimpan else R.string.belum_disimpan),
-                        tint = if (tersimpan) HijauLime else MaterialTheme.colorScheme.onBackground,
+                        tint = if (tersimpan) Aksen else MaterialTheme.colorScheme.onBackground,
                     )
                 }
                 // REQ-21, REQ-34: menu Edit dan Hapus hanya dirender untuk ADMIN.

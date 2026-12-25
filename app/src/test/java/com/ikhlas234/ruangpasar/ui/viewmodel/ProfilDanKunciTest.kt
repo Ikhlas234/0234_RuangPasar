@@ -23,6 +23,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfilDanKunciTest {
@@ -37,8 +38,6 @@ class ProfilDanKunciTest {
         override val profil = MutableStateFlow<UserDto?>(akun)
         override val pengguna = MutableStateFlow<PenggunaSesi?>(PenggunaSesi("Sinta Dewi", "sinta@mail.com", "USER"))
         override val diubah = MutableSharedFlow<Unit>()
-        override val gayaJawaban = MutableStateFlow("RINGKAS")
-        override val kunciBiometrik = MutableStateFlow(false)
         val kiriman = mutableListOf<String>()
         var hasilSandi: Hasil<Unit> = Hasil.Berhasil(Unit)
         var hasilHapus: Hasil<String> = Hasil.Berhasil("Akun berhasil dihapus")
@@ -46,8 +45,6 @@ class ProfilDanKunciTest {
         override suspend fun ubah(nama: String, minat: List<String>) = Hasil.Berhasil(akun).also { kiriman += "ubah $nama $minat" }
         override suspend fun ubahSandi(lama: String, baru: String) = hasilSandi.also { kiriman += "sandi $lama $baru" }
         override suspend fun hapusAkun(kataSandi: String?) = hasilHapus.also { kiriman += "hapus $kataSandi" }
-        override suspend fun aturGayaJawaban(gaya: String) { gayaJawaban.value = gaya }
-        override suspend fun aturKunciBiometrik(aktif: Boolean) { kunciBiometrik.value = aktif }
     }
 
     @Test
@@ -125,16 +122,17 @@ class ProfilDanKunciTest {
 
     @Test
     fun kunci_hanya_aktif_bila_dinyalakan_dan_ada_sesi() {
-        assertEquals(StatusKunci.TERBUKA, LockViewModel(Repo()).status.value)
-        assertEquals(StatusKunci.TERKUNCI, LockViewModel(Repo().apply { kunciBiometrik.value = true }).status.value)
-        val tanpaSesi = Repo().apply { kunciBiometrik.value = true; pengguna.value = null }
-        assertEquals(StatusKunci.TERBUKA, LockViewModel(tanpaSesi).status.value)
+        val masuk = Repo().pengguna
+        assertEquals(StatusKunci.TERBUKA, LockViewModel(PengaturanTiruan(), masuk).status.value)
+        assertEquals(StatusKunci.TERKUNCI, LockViewModel(PengaturanTiruan(kunci = true), masuk).status.value)
+        assertEquals(StatusKunci.TERBUKA, LockViewModel(PengaturanTiruan(kunci = true), MutableStateFlow(null)).status.value)
     }
 
     @Test
     fun kunci_kembali_setelah_satu_menit_di_latar() {
-        val repo = Repo().apply { kunciBiometrik.value = true }
-        val vm = LockViewModel(repo)
+        val pengaturan = PengaturanTiruan(kunci = true)
+        val pengguna = Repo().pengguna
+        val vm = LockViewModel(pengaturan, pengguna)
         vm.berhasil()
         vm.keLatar(1_000)
         vm.keDepan(30_000)
@@ -143,16 +141,17 @@ class ProfilDanKunciTest {
         vm.keDepan(100_000)
         assertEquals(StatusKunci.TERKUNCI, vm.status.value)
         vm.keluarKarenaKunciHilang()
-        assertEquals(true, repo.kunciBiometrik.value) // belum mati selama sesi masih ada
-        repo.pengguna.value = null
+        assertEquals(true, pengaturan.kunciBiometrik.value) // belum mati selama sesi masih ada
+        pengguna.value = null
         assertEquals(StatusKunci.TERBUKA, vm.status.value)
-        assertEquals(false, repo.kunciBiometrik.value)
+        assertEquals(false, pengaturan.kunciBiometrik.value)
     }
 
     @Test
     fun daftar_file_disaring_tanpa_membedakan_huruf() {
         val s = FileUiState(semua = listOf(FileLokal("IHSG_Naik.pdf", 1, 2), FileLokal("catatan.txt", 1, 1)), q = " ihsg ")
         assertEquals(listOf("IHSG_Naik.pdf"), s.tampil.map { it.nama })
-        assertEquals(listOf("512 B", "48 KB", "1,5 MB"), listOf(512L, 48L * 1024, 1536L * 1024).map(::ukuranFile))
+        assertEquals(listOf("512 B", "48 KB", "1,5 MB"), listOf(512L, 48L * 1024, 1536L * 1024).map { ukuranFile(it, Locale.forLanguageTag("id-ID")) })
+        assertEquals("1.5 MB", ukuranFile(1536L * 1024, Locale.ENGLISH))
     }
 }

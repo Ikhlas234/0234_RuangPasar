@@ -25,6 +25,7 @@ import com.ikhlas234.ruangpasar.ui.viewmodel.FileViewModel
 import com.ikhlas234.ruangpasar.util.BagianDokumen
 import com.ikhlas234.ruangpasar.util.DokumenEkspor
 import com.ikhlas234.ruangpasar.util.FormatEkspor
+import com.ikhlas234.ruangpasar.util.Teks
 import com.ikhlas234.ruangpasar.util.TeksAlya
 import com.ikhlas234.ruangpasar.util.Waktu
 import java.time.Instant
@@ -83,7 +84,7 @@ fun RiwayatDto.dokumen(context: Context) = context.susun(
         BagianDokumen(context.getString(R.string.jawaban_alya), TeksAlya.polos(aiAnswer.orEmpty())),
     ),
     personalNote,
-    disclaimer ?: context.getString(R.string.disclaimer_lengkap),
+    disclaimer?.let { Teks.Isi(it).baca(context) } ?: context.getString(R.string.disclaimer_lengkap),
 )
 
 fun KoleksiDto.dokumen(context: Context) = context.susun(

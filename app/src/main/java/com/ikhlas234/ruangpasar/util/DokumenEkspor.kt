@@ -3,6 +3,7 @@ package com.ikhlas234.ruangpasar.util
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 enum class FormatEkspor(val ekstensi: String) { PDF("pdf"), TXT("txt") }
 
@@ -39,8 +40,8 @@ object NamaFile {
 }
 
 // REQ-60: '48 KB', '1,2 MB'
-fun ukuranFile(byte: Long): String = when {
+fun ukuranFile(byte: Long, bahasa: Locale = bahasaAplikasi()): String = when {
     byte < 1024 -> "$byte B"
     byte < 1024 * 1024 -> "${(byte + 512) / 1024} KB"
-    else -> String.format(java.util.Locale.forLanguageTag("id-ID"), "%.1f MB", byte / (1024.0 * 1024.0))
+    else -> String.format(bahasa, "%.1f MB", byte / (1024.0 * 1024.0))
 }

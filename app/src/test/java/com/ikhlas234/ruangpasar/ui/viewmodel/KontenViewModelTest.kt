@@ -6,6 +6,7 @@ import com.ikhlas234.ruangpasar.data.remote.JurnalForm
 import com.ikhlas234.ruangpasar.data.repository.Hasil
 import com.ikhlas234.ruangpasar.data.repository.JournalRepository
 import com.ikhlas234.ruangpasar.util.KategoriJurnal
+import com.ikhlas234.ruangpasar.util.Teks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -97,7 +98,7 @@ class KontenViewModelTest {
         val daftar = JournalViewModel(repo)
         val detail = JournalDetailViewModel(1, repo)
         detail.hapus()
-        assertEquals("Jurnal berhasil dihapus", detail.state.value.selesaiDihapus)
+        assertEquals(Teks.Isi("Jurnal berhasil dihapus"), detail.state.value.selesaiDihapus)
         assertTrue(daftar.daftar.value.isi.none { it.idJournal == 1L })
         assertEquals(2, daftar.daftar.value.total)
         assertEquals(2L, daftar.terbaru.value?.idJournal)

@@ -47,14 +47,15 @@ import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.ui.viewmodel.HapusAkun
 import com.ikhlas234.ruangpasar.ui.viewmodel.SecurityViewModel
+import com.ikhlas234.ruangpasar.ui.viewmodel.SettingsViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.UbahSandi
 import com.ikhlas234.ruangpasar.util.KunciLayar
 
 // Keamanan Akun, rute security (REQ-66, REQ-67, REQ-73)
 @Composable
-fun SecurityScreen(vm: SecurityViewModel, kembali: () -> Unit) {
+fun SecurityScreen(vm: SecurityViewModel, pengaturan: SettingsViewModel, kembali: () -> Unit) {
     val profil by vm.profil.collectAsStateWithLifecycle()
-    val kunci by vm.kunciBiometrik.collectAsStateWithLifecycle()
+    val kunci by pengaturan.kunciBiometrik.collectAsStateWithLifecycle()
     val s by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // Diperiksa lagi setiap kembali ke layar ini, misalnya setelah PIN dibuat di Pengaturan Android.
@@ -73,7 +74,7 @@ fun SecurityScreen(vm: SecurityViewModel, kembali: () -> Unit) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 60.dp)
                 // Menyalakan maupun mematikan kunci harus dibuktikan dulu lewat BiometricPrompt.
-                .toggleable(kunci, enabled = didukung, role = Role.Switch) { baru -> KunciLayar.minta(context) { vm.aturKunci(baru) } }
+                .toggleable(kunci, enabled = didukung, role = Role.Switch) { baru -> KunciLayar.minta(context) { pengaturan.aturKunci(baru) } }
                 .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

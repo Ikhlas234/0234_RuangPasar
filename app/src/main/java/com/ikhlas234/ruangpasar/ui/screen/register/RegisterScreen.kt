@@ -48,8 +48,8 @@ import com.ikhlas234.ruangpasar.ui.screen.komponen.KolomTeks
 import com.ikhlas234.ruangpasar.ui.screen.komponen.PemisahAtau
 import com.ikhlas234.ruangpasar.ui.screen.komponen.TombolGaris
 import com.ikhlas234.ruangpasar.ui.screen.komponen.TombolUtama
+import com.ikhlas234.ruangpasar.ui.theme.Aksen
 import com.ikhlas234.ruangpasar.ui.theme.GalatField
-import com.ikhlas234.ruangpasar.ui.theme.HijauLime
 import com.ikhlas234.ruangpasar.ui.theme.JalurProgres
 import com.ikhlas234.ruangpasar.ui.theme.KuningSedang
 import com.ikhlas234.ruangpasar.ui.viewmodel.AuthUiState
@@ -151,7 +151,7 @@ private fun MeterKekuatan(kekuatan: KekuatanSandi) {
         KekuatanSandi.KOSONG -> Triple(0, Color.Transparent, null)
         KekuatanSandi.LEMAH -> Triple(1, GalatField, R.string.sandi_lemah)
         KekuatanSandi.SEDANG -> Triple(2, KuningSedang, R.string.sandi_sedang)
-        KekuatanSandi.KUAT -> Triple(3, HijauLime, R.string.sandi_kuat)
+        KekuatanSandi.KUAT -> Triple(3, Aksen, R.string.sandi_kuat)
     }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 20.dp).padding(horizontal = 2.dp),
@@ -182,7 +182,7 @@ private fun BarisKetentuan(setuju: Boolean, ubah: (Boolean) -> Unit, aktif: Bool
         Text(
             buildAnnotatedString {
                 append("$awal ")
-                withStyle(SpanStyle(color = HijauLime, fontWeight = FontWeight.Medium)) { append(ketentuan) }
+                withStyle(SpanStyle(color = Aksen, fontWeight = FontWeight.Medium)) { append(ketentuan) }
             },
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

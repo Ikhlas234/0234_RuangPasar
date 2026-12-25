@@ -27,14 +27,13 @@ internal fun pesanGagal(hasil: Hasil<*>, cobaLagi: Boolean = true): PesanAuth? =
     Hasil.TidakTerhubung -> PesanAuth(Teks.Sumber(R.string.galat_jaringan), bisaCobaLagi = cobaLagi)
 }
 
-// Layar Profil (REQ-64, REQ-71)
+// Layar Profil (REQ-64)
 class ProfileViewModel(private val profile: ProfileRepository, private val ai: AiRepository) : ViewModel() {
 
     val profil: StateFlow<UserDto?> = profile.profil.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     // Nama dan email dari sesi tampil lebih dulu selama profil dimuat.
     val pengguna: StateFlow<PenggunaSesi?> = profile.pengguna.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    val gayaJawaban: StateFlow<String?> = profile.gayaJawaban.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _jumlahAnalisis = MutableStateFlow<Int?>(null)
     val jumlahAnalisis: StateFlow<Int?> = _jumlahAnalisis.asStateFlow()
@@ -45,10 +44,6 @@ class ProfileViewModel(private val profile: ProfileRepository, private val ai: A
         viewModelScope.launch { pesanGagal(profile.muat())?.let { _pesan.value = it } }
         // REQ-51: jumlah analisis diambil dari meta.total
         viewModelScope.launch { (ai.halaman("", 1) as? Hasil.Berhasil)?.let { _jumlahAnalisis.value = it.data.total } }
-    }
-
-    fun pilihGaya(gaya: String) {
-        viewModelScope.launch { profile.aturGayaJawaban(gaya) }
     }
 
     fun pesanSudahTampil() {
@@ -141,11 +136,10 @@ data class KeamananState(
     val pesan: PesanAuth? = null,
 )
 
-// Keamanan Akun, rute security (REQ-66, REQ-67, REQ-73)
+// Keamanan Akun, rute security (REQ-66, REQ-73). Kunci biometrik ada di SettingsViewModel.
 class SecurityViewModel(private val profile: ProfileRepository) : ViewModel() {
 
     val profil: StateFlow<UserDto?> = profile.profil.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    val kunciBiometrik: StateFlow<Boolean> = profile.kunciBiometrik.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val _state = MutableStateFlow(KeamananState())
     val state: StateFlow<KeamananState> = _state.asStateFlow()
@@ -156,11 +150,6 @@ class SecurityViewModel(private val profile: ProfileRepository) : ViewModel() {
 
     fun muat() {
         viewModelScope.launch { if (profile.profil.first() == null) _state.update { s -> s.copy(pesan = pesanGagal(profile.muat())) } }
-    }
-
-    // Dipanggil setelah pengguna membuktikan diri lewat BiometricPrompt.
-    fun aturKunci(aktif: Boolean) {
-        viewModelScope.launch { profile.aturKunciBiometrik(aktif) }
     }
 
     // ---------- Ubah Kata Sandi (REQ-66)

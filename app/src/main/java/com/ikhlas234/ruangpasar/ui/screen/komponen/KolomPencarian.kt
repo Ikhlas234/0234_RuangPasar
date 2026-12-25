@@ -47,10 +47,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.repository.UrutanBerita
+import com.ikhlas234.ruangpasar.ui.theme.Aksen
 import com.ikhlas234.ruangpasar.ui.theme.ChipAktif
 import com.ikhlas234.ruangpasar.ui.theme.DiAtasChipAktif
 import com.ikhlas234.ruangpasar.ui.theme.GarisChip
-import com.ikhlas234.ruangpasar.ui.theme.HijauLime
 import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 
@@ -116,7 +116,7 @@ fun KolomPencarian(
                         painterResource(R.drawable.ic_saring),
                         stringResource(R.string.urutkan),
                         Modifier.size(20.dp),
-                        tint = if (urutan == UrutanBerita.TERBARU) MaterialTheme.colorScheme.onSurfaceVariant else HijauLime,
+                        tint = if (urutan == UrutanBerita.TERBARU) MaterialTheme.colorScheme.onSurfaceVariant else Aksen,
                     )
                 }
             }

@@ -106,6 +106,18 @@ class SesiStore(context: Context) : SimpananToken {
         store.edit { it[GAYA_JAWABAN] = gaya }
     }
 
+    // REQ-70: nama TemaAplikasi dan kode BahasaAplikasi. null = belum pernah dipilih.
+    val tema: Flow<String?> = store.data.map { it[TEMA] }.distinctUntilChanged()
+    val bahasa: Flow<String?> = store.data.map { it[BAHASA] }.distinctUntilChanged()
+
+    suspend fun aturTema(tema: String) {
+        store.edit { it[TEMA] = tema }
+    }
+
+    suspend fun aturBahasa(kode: String) {
+        store.edit { it[BAHASA] = kode }
+    }
+
     // REQ-55: gaya jawaban Alya AI, RINGKAS (bawaan) atau DETAIL. Diubah dari Pengaturan Alya AI.
     val gayaJawaban: Flow<String> = store.data.map { it[GAYA_JAWABAN] ?: "RINGKAS" }.distinctUntilChanged()
 
@@ -123,6 +135,8 @@ class SesiStore(context: Context) : SimpananToken {
         val NOTIFIKASI_DILIHAT = longPreferencesKey("notifikasi_dilihat")
         val KUNCI_BIOMETRIK = booleanPreferencesKey("kunci_biometrik")
         val GAYA_JAWABAN = stringPreferencesKey("gaya_jawaban")
+        val TEMA = stringPreferencesKey("tema")
+        val BAHASA = stringPreferencesKey("bahasa")
         val AKUN_NAMA = stringPreferencesKey("akun_nama")
         val AKUN_EMAIL = stringPreferencesKey("akun_email")
     }

@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.repository.KunciKonten
-import com.ikhlas234.ruangpasar.ui.theme.HijauLime
+import com.ikhlas234.ruangpasar.ui.theme.Aksen
 import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
 import com.ikhlas234.ruangpasar.ui.viewmodel.BookmarkViewModel
 import com.ikhlas234.ruangpasar.ui.viewmodel.MAKS_CATATAN
@@ -51,7 +51,7 @@ fun IkonBookmark(konten: KunciKonten, tekan: (KunciKonten) -> Unit, modifier: Mo
             painterResource(if (aktif) R.drawable.ic_bookmark_isi else R.drawable.ic_bookmark),
             stringResource(if (aktif) R.string.sudah_disimpan else R.string.belum_disimpan),
             Modifier.size(20.dp),
-            tint = if (aktif) HijauLime else MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (aktif) Aksen else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

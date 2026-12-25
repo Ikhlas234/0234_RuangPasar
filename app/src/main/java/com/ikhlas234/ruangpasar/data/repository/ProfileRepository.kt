@@ -21,18 +21,14 @@ interface ProfileRepository {
 
     // Nama atau minat baru saja diubah, supaya feed 'Untukmu' dimuat ulang (3.7.2).
     val diubah: SharedFlow<Unit>
-    val gayaJawaban: Flow<String>
-    val kunciBiometrik: Flow<Boolean>
 
     suspend fun muat(): Hasil<UserDto>
     suspend fun ubah(nama: String, minat: List<String>): Hasil<UserDto>
     suspend fun ubahSandi(lama: String, baru: String): Hasil<Unit>
     suspend fun hapusAkun(kataSandi: String?): Hasil<String>
-    suspend fun aturGayaJawaban(gaya: String)
-    suspend fun aturKunciBiometrik(aktif: Boolean)
 }
 
-// SRS 3.7: profil di server, preferensi di DataStore.
+// SRS 3.7: profil di server. Preferensi aplikasi ada di SettingsRepository.
 class ProfileRepositoryImpl(
     private val api: AuthApi,
     private val sesi: SesiStore,
@@ -48,8 +44,6 @@ class ProfileRepositoryImpl(
 
     private val _diubah = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
     override val diubah = _diubah.asSharedFlow()
-    override val gayaJawaban = sesi.gayaJawaban
-    override val kunciBiometrik = sesi.kunciBiometrik
 
     override suspend fun muat() = panggil { api.profil() }.catat()
 
@@ -78,9 +72,6 @@ class ProfileRepositoryImpl(
         }
         return hasil
     }
-
-    override suspend fun aturGayaJawaban(gaya: String) = sesi.aturGayaJawaban(gaya)
-    override suspend fun aturKunciBiometrik(aktif: Boolean) = sesi.aturKunciBiometrik(aktif)
 
     private suspend fun Hasil<UserDto>.catat(): Hasil<UserDto> {
         if (this is Hasil.Berhasil) {

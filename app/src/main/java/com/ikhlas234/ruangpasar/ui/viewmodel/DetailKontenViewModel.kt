@@ -23,7 +23,7 @@ data class DetailUiState<T>(
     val tidakAda: Boolean = false,
     val menghapus: Boolean = false,
     // Terisi setelah ADMIN menghapus: pesan Snackbar lalu kembali ke daftar (3.2.2).
-    val selesaiDihapus: String? = null,
+    val selesaiDihapus: Teks? = null,
     val pesan: PesanAuth? = null,
 )
 
@@ -60,7 +60,7 @@ abstract class DetailKontenViewModel<T>(
         _state.update { it.copy(menghapus = true, pesan = null) }
         viewModelScope.launch {
             when (val hasil = hapusDiServer()) {
-                is Hasil.Berhasil -> _state.update { it.copy(menghapus = false, selesaiDihapus = hasil.data) }
+                is Hasil.Berhasil -> _state.update { it.copy(menghapus = false, selesaiDihapus = Teks.Isi(hasil.data)) }
                 else -> _state.update { it.copy(menghapus = false, pesan = pesanGagal(hasil, ::hapus)) }
             }
         }

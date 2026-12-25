@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -54,11 +55,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ikhlas234.ruangpasar.R
+import com.ikhlas234.ruangpasar.ui.theme.Aksen
+import com.ikhlas234.ruangpasar.ui.theme.DiAtasLime
 import com.ikhlas234.ruangpasar.ui.theme.GarisField
 import com.ikhlas234.ruangpasar.ui.theme.GarisPemisah
 import com.ikhlas234.ruangpasar.ui.theme.GarisTombol
 import com.ikhlas234.ruangpasar.ui.theme.HijauLime
 import com.ikhlas234.ruangpasar.ui.theme.JalurProgres
+import com.ikhlas234.ruangpasar.ui.theme.LatarPeringatan
+import com.ikhlas234.ruangpasar.ui.theme.TeksPeringatan
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.util.Teks
 
@@ -102,7 +107,7 @@ fun BarisAtas(kembali: (() -> Unit)?, judul: String = "", langkah: String = "", 
         LinearProgressIndicator(
             progress = { progres },
             modifier = Modifier.fillMaxWidth(),
-            color = HijauLime,
+            color = Aksen,
             trackColor = JalurProgres,
             gapSize = 0.dp,
             drawStopIndicator = {},
@@ -185,6 +190,10 @@ fun KolomSandi(
     )
 }
 
+// SRS 4.1: tombol primer berwarna lime, di tema Gelap maupun Terang.
+@Composable
+fun warnaTombolUtama() = ButtonDefaults.buttonColors(containerColor = HijauLime, contentColor = DiAtasLime)
+
 @Composable
 fun TombolUtama(teks: String, onClick: () -> Unit, modifier: Modifier = Modifier, sedangProses: Boolean = false) {
     Button(
@@ -192,6 +201,7 @@ fun TombolUtama(teks: String, onClick: () -> Unit, modifier: Modifier = Modifier
         enabled = !sedangProses,
         modifier = modifier.fillMaxWidth().heightIn(min = 50.dp),
         shape = CircleShape,
+        colors = warnaTombolUtama(),
     ) {
         if (sedangProses) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
         else Text(teks, fontSize = 15.sp, fontWeight = FontWeight.Medium)
@@ -238,5 +248,17 @@ fun BarisTautan(teks: String, tautan: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Text(teks, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         TextButton(onClick = onClick) { Text(tautan, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+    }
+}
+
+// Banner kuning Disclaimer Edukasi (SRS 4.1), dipakai di Alya AI dan Pusat Bantuan.
+@Composable
+fun BannerPeringatan(teks: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().background(LatarPeringatan, RoundedCornerShape(12.dp)).padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_peringatan), null, Modifier.size(18.dp), tint = TeksPeringatan)
+        Text(teks, fontSize = 12.sp, lineHeight = 17.sp, color = TeksPeringatan)
     }
 }

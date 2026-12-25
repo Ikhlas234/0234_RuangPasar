@@ -52,7 +52,7 @@ data class DetailRiwayatState(
     val tidakAda: Boolean = false,
     val edit: EditRiwayat? = null,
     val menghapus: Boolean = false,
-    val selesaiDihapus: String? = null,
+    val selesaiDihapus: Teks? = null,
     val pesan: PesanAuth? = null,
 )
 
@@ -100,7 +100,7 @@ class AiDetailViewModel(private val id: Long, private val ai: AiRepository) : Vi
         _state.update { it.copy(menghapus = true) }
         viewModelScope.launch {
             when (val hasil = ai.hapus(id)) {
-                is Hasil.Berhasil -> _state.update { it.copy(menghapus = false, selesaiDihapus = hasil.data) }
+                is Hasil.Berhasil -> _state.update { it.copy(menghapus = false, selesaiDihapus = Teks.Isi(hasil.data)) }
                 else -> _state.update { it.copy(menghapus = false, pesan = PesanAuth(pesan(hasil))) }
             }
         }

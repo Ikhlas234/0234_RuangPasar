@@ -1,0 +1,304 @@
+{
+  "id": {
+    "disclaimer": "Semua informasi di RuangPasar bersifat edukasi, bukan saran investasi atau rekomendasi beli/jual. Keputusan finansial sepenuhnya tanggung jawab pengguna (DYOR).",
+    "faq": [
+      {
+        "judul": "Bagaimana cara mencari berita?",
+        "isi": "Ketik emiten, topik, atau kata kunci di kolom pencarian Beranda atau Jelajahi. Kamu juga bisa menekan ikon mikrofon untuk mencari dengan suara, memilih kategori, atau menekan ikon filter untuk mengurutkan berita."
+      },
+      {
+        "judul": "Apa isi chip Untukmu di Beranda?",
+        "isi": "Untukmu menampilkan berita dari kategori minat yang kamu pilih saat mendaftar. Minat bisa diubah lewat ikon pena di Profil."
+      },
+      {
+        "judul": "Bagaimana cara menyimpan berita atau jurnal?",
+        "isi": "Tekan ikon bookmark pada kartu atau halaman detail, tulis catatan belajar bila perlu, lalu tekan Simpan. Semua yang kamu simpan ada di tab Koleksi, bagian Tersimpan."
+      },
+      {
+        "judul": "Bagaimana cara bertanya ke Alya AI?",
+        "isi": "Tekan tombol Alya AI di kanan bawah, atau Tanya AI pada berita dan jurnal supaya Alya memakai konten itu sebagai bahan jawaban. Pertanyaan berisi 5–500 karakter, paling banyak 20 pertanyaan per jam."
+      },
+      {
+        "judul": "Apakah jawaban Alya AI bisa dijadikan saran investasi?",
+        "isi": "Tidak. Alya AI hanya menjelaskan istilah dan isi bacaan untuk belajar. Alya AI tidak memberi rekomendasi beli atau jual, target harga, maupun prediksi harga."
+      },
+      {
+        "judul": "Di mana jawaban Alya AI tersimpan?",
+        "isi": "Setiap jawaban otomatis masuk ke tab Koleksi, bagian Riwayat AI. Di sana kamu bisa mencari, mengganti judul, menambah catatan, mengekspor, atau menghapusnya."
+      },
+      {
+        "judul": "Bagaimana cara mengekspor ke PDF atau TXT?",
+        "isi": "Tekan Ekspor pada jawaban Alya AI atau pada koleksi, pilih .pdf atau .txt, lalu beri nama file. Hasilnya ada di tab Koleksi, bagian File Lokal, dan hanya tersimpan di perangkat ini."
+      },
+      {
+        "judul": "Kenapa notifikasi berita tidak muncul?",
+        "isi": "Pastikan Alert Berita Pasar di Profil menyala dan notifikasi RuangPasar diizinkan di pengaturan Android. Berita baru diperiksa kira-kira setiap 15 menit dan membutuhkan internet. Ikon lonceng di Beranda tetap menandai berita baru walaupun notifikasi dimatikan."
+      },
+      {
+        "judul": "Bagaimana cara mengganti tema atau bahasa?",
+        "isi": "Buka Profil. Tema Tampilan berisi pilihan Gelap, Terang, dan Ikuti Sistem. Bahasa Aplikasi berisi Bahasa Indonesia dan English. Isi berita dan jurnal tetap dalam bahasa aslinya."
+      },
+      {
+        "judul": "Bagaimana cara mengunci aplikasi dengan sidik jari?",
+        "isi": "Buka Profil, pilih Keamanan Akun, lalu nyalakan Kunci Aplikasi Biometrik. Setelah itu aplikasi meminta sidik jari, wajah, atau PIN perangkat saat dibuka."
+      },
+      {
+        "judul": "Saya lupa kata sandi. Apa yang bisa dilakukan?",
+        "isi": "Reset kata sandi lewat email belum tersedia. Kamu bisa masuk dengan akun Google yang memakai email yang sama dengan akunmu."
+      },
+      {
+        "judul": "Bagaimana cara menghapus akun?",
+        "isi": "Buka Profil, pilih Keamanan Akun, lalu Hapus Akun. Akun, koleksi, catatan, riwayat Alya AI, dan file ekspor di perangkat ini dihapus permanen dan tidak bisa dikembalikan."
+      },
+      {
+        "judul": "Apa yang bisa dibuka tanpa internet?",
+        "isi": "File Lokal dan Pusat Bantuan. Berita, jurnal, koleksi, dan Alya AI selalu diambil dari server sehingga membutuhkan internet."
+      }
+    ],
+    "istilah": [
+      {
+        "judul": "Pasar modal",
+        "isi": "Tempat bertemunya perusahaan atau pemerintah yang membutuhkan dana dengan masyarakat yang ingin berinvestasi, melalui instrumen seperti saham, obligasi, dan reksadana."
+      },
+      {
+        "judul": "Saham",
+        "isi": "Bukti kepemilikan atas sebagian perusahaan. Pemegang saham bisa memperoleh dividen atau keuntungan saat harganya naik, tetapi juga bisa rugi saat harganya turun."
+      },
+      {
+        "judul": "Emiten",
+        "isi": "Perusahaan yang menerbitkan saham atau obligasi dan menawarkannya kepada masyarakat."
+      },
+      {
+        "judul": "IHSG",
+        "isi": "Indeks Harga Saham Gabungan, yaitu angka yang menggambarkan pergerakan gabungan harga saham di Bursa Efek Indonesia."
+      },
+      {
+        "judul": "Lot",
+        "isi": "Satuan jual beli saham. Di Bursa Efek Indonesia, 1 lot berisi 100 lembar saham."
+      },
+      {
+        "judul": "Dividen",
+        "isi": "Bagian laba perusahaan yang dibagikan kepada pemegang saham. Besarnya diputuskan dalam rapat umum pemegang saham dan tidak selalu ada setiap tahun."
+      },
+      {
+        "judul": "IPO",
+        "isi": "Initial Public Offering, yaitu penawaran saham sebuah perusahaan kepada masyarakat untuk pertama kalinya."
+      },
+      {
+        "judul": "Kapitalisasi pasar",
+        "isi": "Nilai perusahaan di bursa, dihitung dari harga saham dikali jumlah saham yang beredar."
+      },
+      {
+        "judul": "Rasio P/E",
+        "isi": "Price to Earnings Ratio, yaitu harga saham dibagi laba per saham. Rasio ini dipakai untuk membandingkan harga saham dengan laba perusahaan, biasanya dengan perusahaan lain di sektor yang sama."
+      },
+      {
+        "judul": "Obligasi",
+        "isi": "Surat utang yang diterbitkan pemerintah atau perusahaan. Pemegangnya menerima bunga (kupon) secara berkala dan pokok pinjaman saat jatuh tempo."
+      },
+      {
+        "judul": "Reksadana",
+        "isi": "Wadah yang menghimpun dana dari banyak investor untuk dikelola manajer investasi, misalnya ke dalam saham, obligasi, atau pasar uang."
+      },
+      {
+        "judul": "NAB (Nilai Aktiva Bersih)",
+        "isi": "Nilai seluruh aset reksadana setelah dikurangi kewajibannya. NAB per unit menjadi dasar harga beli dan jual unit reksadana."
+      },
+      {
+        "judul": "Diversifikasi",
+        "isi": "Membagi investasi ke beberapa jenis aset atau sektor, supaya kerugian di satu tempat tidak berdampak besar pada keseluruhan."
+      },
+      {
+        "judul": "Likuiditas",
+        "isi": "Seberapa mudah suatu aset dijual menjadi uang tunai tanpa membuat harganya berubah jauh."
+      },
+      {
+        "judul": "Volatilitas",
+        "isi": "Seberapa besar dan cepat harga naik turun. Makin tinggi volatilitas, makin besar risikonya."
+      },
+      {
+        "judul": "Inflasi",
+        "isi": "Kenaikan harga barang dan jasa secara umum dan terus-menerus, sehingga nilai uang menurun."
+      },
+      {
+        "judul": "Suku bunga acuan",
+        "isi": "Suku bunga yang ditetapkan bank sentral dan memengaruhi bunga tabungan serta pinjaman. Di Indonesia namanya BI-Rate, ditetapkan oleh Bank Indonesia."
+      },
+      {
+        "judul": "Bullish dan bearish",
+        "isi": "Bullish adalah kondisi saat harga cenderung naik, sedangkan bearish adalah kondisi saat harga cenderung turun."
+      },
+      {
+        "judul": "Aset kripto",
+        "isi": "Aset digital yang dicatat di jaringan blockchain, misalnya Bitcoin. Harganya bisa berubah sangat cepat."
+      },
+      {
+        "judul": "Blockchain",
+        "isi": "Catatan transaksi digital yang disimpan bersama oleh banyak komputer, sehingga data yang sudah tercatat sulit diubah."
+      },
+      {
+        "judul": "Web3",
+        "isi": "Sebutan untuk layanan internet yang dibangun di atas blockchain, sehingga pengguna bisa memegang sendiri aset dan datanya."
+      },
+      {
+        "judul": "OJK",
+        "isi": "Otoritas Jasa Keuangan, lembaga yang mengatur dan mengawasi sektor jasa keuangan di Indonesia, termasuk pasar modal."
+      },
+      {
+        "judul": "DYOR",
+        "isi": "Do Your Own Research, pengingat untuk melakukan riset sendiri sebelum mengambil keputusan finansial."
+      }
+    ]
+  },
+  "en": {
+    "disclaimer": "Everything in RuangPasar is for education. It is not investment advice or a buy/sell recommendation. Financial decisions are entirely the user's responsibility (DYOR).",
+    "faq": [
+      {
+        "judul": "How do I search for news?",
+        "isi": "Type a ticker, topic, or keyword in the search box on Home or Explore. You can also tap the microphone to search by voice, choose a category, or tap the filter icon to sort the news."
+      },
+      {
+        "judul": "What does the For You chip on Home show?",
+        "isi": "For You shows news from the interest categories you chose when signing up. You can change them with the pencil icon in Profile."
+      },
+      {
+        "judul": "How do I save news or a journal?",
+        "isi": "Tap the bookmark icon on a card or detail page, add a study note if you like, then tap Save. Everything you save is in the Collection tab, under Saved."
+      },
+      {
+        "judul": "How do I ask Alya AI a question?",
+        "isi": "Tap the Alya AI button at the bottom right, or tap Ask AI on a news story or journal so Alya uses that content in the answer. Questions can be 5–500 characters, up to 20 questions per hour."
+      },
+      {
+        "judul": "Can I use Alya AI answers as investment advice?",
+        "isi": "No. Alya AI only explains terms and articles to help you learn. It doesn't give buy or sell recommendations, price targets, or price predictions."
+      },
+      {
+        "judul": "Where are Alya AI answers saved?",
+        "isi": "Every answer is saved automatically in the Collection tab, under AI History. There you can search, rename, add a note, export, or delete it."
+      },
+      {
+        "judul": "How do I export to PDF or TXT?",
+        "isi": "Tap Export on an Alya AI answer or a saved item, choose .pdf or .txt, then name the file. You'll find it in the Collection tab, under Local Files. It is stored only on this device."
+      },
+      {
+        "judul": "Why am I not getting news notifications?",
+        "isi": "Make sure Market News Alerts is on in Profile and RuangPasar notifications are allowed in Android settings. The app checks for new stories about every 15 minutes and needs internet. The bell on Home still marks new stories when notifications are off."
+      },
+      {
+        "judul": "How do I change the theme or language?",
+        "isi": "Open Profile. Theme offers Dark, Light, and Follow System. App Language offers Bahasa Indonesia and English. News and journals stay in their original language."
+      },
+      {
+        "judul": "How do I lock the app with my fingerprint?",
+        "isi": "Open Profile, choose Account Security, then turn on Biometric App Lock. The app will then ask for your fingerprint, face, or device PIN when it opens."
+      },
+      {
+        "judul": "I forgot my password. What can I do?",
+        "isi": "Password reset by email isn't available yet. You can sign in with a Google account that uses the same email as your account."
+      },
+      {
+        "judul": "How do I delete my account?",
+        "isi": "Open Profile, choose Account Security, then Delete Account. Your account, collection, notes, Alya AI history, and exported files on this device are deleted permanently and can't be recovered."
+      },
+      {
+        "judul": "What can I open without internet?",
+        "isi": "Local Files and the Help Center. News, journals, your collection, and Alya AI always come from the server, so they need internet."
+      }
+    ],
+    "istilah": [
+      {
+        "judul": "Capital market",
+        "isi": "Where companies or governments that need funds meet people who want to invest, through instruments such as stocks, bonds, and mutual funds."
+      },
+      {
+        "judul": "Stock",
+        "isi": "Proof that you own part of a company. Shareholders may receive dividends or gain when the price rises, but can also lose money when it falls."
+      },
+      {
+        "judul": "Issuer (emiten)",
+        "isi": "A company that issues stocks or bonds and offers them to the public."
+      },
+      {
+        "judul": "IHSG",
+        "isi": "The IDX Composite, an index that shows the combined movement of stock prices on the Indonesia Stock Exchange."
+      },
+      {
+        "judul": "Lot",
+        "isi": "The unit used to buy and sell stocks. On the Indonesia Stock Exchange, 1 lot is 100 shares."
+      },
+      {
+        "judul": "Dividend",
+        "isi": "The part of a company's profit paid to shareholders. The amount is decided at the general meeting of shareholders, and it isn't paid every year."
+      },
+      {
+        "judul": "IPO",
+        "isi": "Initial Public Offering, the first time a company offers its shares to the public."
+      },
+      {
+        "judul": "Market capitalization",
+        "isi": "A company's value on the exchange: the share price multiplied by the number of shares outstanding."
+      },
+      {
+        "judul": "P/E ratio",
+        "isi": "Price to Earnings Ratio, the share price divided by earnings per share. It is used to compare a stock's price with the company's profit, usually against other companies in the same sector."
+      },
+      {
+        "judul": "Bond",
+        "isi": "A debt security issued by a government or company. Holders receive regular interest (coupons) and get the principal back at maturity."
+      },
+      {
+        "judul": "Mutual fund (reksadana)",
+        "isi": "A pool of money from many investors, managed by an investment manager and placed in assets such as stocks, bonds, or money market instruments."
+      },
+      {
+        "judul": "NAV (Net Asset Value)",
+        "isi": "The value of all of a mutual fund's assets minus its liabilities. NAV per unit is the basis for buying and selling fund units."
+      },
+      {
+        "judul": "Diversification",
+        "isi": "Spreading investments across asset types or sectors, so a loss in one place has less effect on the whole."
+      },
+      {
+        "judul": "Liquidity",
+        "isi": "How easily an asset can be sold for cash without moving its price much."
+      },
+      {
+        "judul": "Volatility",
+        "isi": "How much and how quickly a price moves up and down. Higher volatility means higher risk."
+      },
+      {
+        "judul": "Inflation",
+        "isi": "A general and continuing rise in the prices of goods and services, which lowers the value of money."
+      },
+      {
+        "judul": "Benchmark interest rate",
+        "isi": "The rate set by a central bank that influences savings and loan rates. In Indonesia it is called the BI-Rate and is set by Bank Indonesia."
+      },
+      {
+        "judul": "Bullish and bearish",
+        "isi": "Bullish describes a market where prices tend to rise. Bearish describes one where prices tend to fall."
+      },
+      {
+        "judul": "Crypto asset",
+        "isi": "A digital asset recorded on a blockchain network, such as Bitcoin. Its price can change very quickly."
+      },
+      {
+        "judul": "Blockchain",
+        "isi": "A digital record of transactions kept jointly by many computers, which makes recorded data hard to change."
+      },
+      {
+        "judul": "Web3",
+        "isi": "A term for internet services built on blockchain, where users can hold their own assets and data."
+      },
+      {
+        "judul": "OJK",
+        "isi": "Otoritas Jasa Keuangan, Indonesia's Financial Services Authority, which regulates and supervises financial services, including the capital market."
+      },
+      {
+        "judul": "DYOR",
+        "isi": "Do Your Own Research, a reminder to do your own research before making a financial decision."
+      }
+    ]
+  }
+}

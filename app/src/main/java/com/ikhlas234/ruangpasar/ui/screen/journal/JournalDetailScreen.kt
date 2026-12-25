@@ -32,6 +32,7 @@ import com.ikhlas234.ruangpasar.ui.screen.komponen.IsiArtikel
 import com.ikhlas234.ruangpasar.ui.screen.komponen.JudulArtikel
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KerangkaDetail
 import com.ikhlas234.ruangpasar.ui.screen.komponen.sudahDisimpan
+import com.ikhlas234.ruangpasar.ui.screen.komponen.warnaTombolUtama
 import com.ikhlas234.ruangpasar.ui.theme.LatarBadge
 import com.ikhlas234.ruangpasar.ui.theme.TeksAbuTerang
 import com.ikhlas234.ruangpasar.ui.viewmodel.JournalDetailViewModel
@@ -79,7 +80,7 @@ fun JournalDetailScreen(vm: JournalDetailViewModel, admin: Boolean, kembali: () 
             OutlinedButton(onClick = { tanyaAlya(konten, ModeAlya.RINGKAS) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {
                 Text(stringResource(R.string.ringkas_ai))
             }
-            Button(onClick = { tanyaAlya(konten, ModeAlya.TANYA) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape) {
+            Button(onClick = { tanyaAlya(konten, ModeAlya.TANYA) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = CircleShape, colors = warnaTombolUtama()) {
                 Icon(painterResource(R.drawable.ic_alya), null, Modifier.size(18.dp))
                 Text(stringResource(R.string.tanya_ai), modifier = Modifier.padding(start = 8.dp))
             }

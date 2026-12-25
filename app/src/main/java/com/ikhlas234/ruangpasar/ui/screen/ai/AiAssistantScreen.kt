@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -58,17 +59,18 @@ import com.ikhlas234.ruangpasar.R
 import com.ikhlas234.ruangpasar.data.remote.RiwayatDto
 import com.ikhlas234.ruangpasar.data.repository.JenisKonten
 import com.ikhlas234.ruangpasar.data.repository.ModeAlya
+import com.ikhlas234.ruangpasar.ui.screen.komponen.BannerPeringatan
 import com.ikhlas234.ruangpasar.ui.screen.komponen.BarisAtas
 import com.ikhlas234.ruangpasar.ui.screen.komponen.KolomCatatan
 import com.ikhlas234.ruangpasar.ui.screen.komponen.TombolUtama
 import com.ikhlas234.ruangpasar.ui.screen.komponen.shimmer
 import com.ikhlas234.ruangpasar.ui.theme.ChipAktif
 import com.ikhlas234.ruangpasar.ui.theme.DiAtasChipAktif
+import com.ikhlas234.ruangpasar.ui.theme.DiAtasLime
 import com.ikhlas234.ruangpasar.ui.theme.GarisChip
 import com.ikhlas234.ruangpasar.ui.theme.GarisPemisah
-import com.ikhlas234.ruangpasar.ui.theme.LatarPeringatan
+import com.ikhlas234.ruangpasar.ui.theme.HijauLime
 import com.ikhlas234.ruangpasar.ui.theme.PermukaanKartu
-import com.ikhlas234.ruangpasar.ui.theme.TeksPeringatan
 import com.ikhlas234.ruangpasar.ui.theme.TeksRedup
 import com.ikhlas234.ruangpasar.ui.viewmodel.AiUiState
 import com.ikhlas234.ruangpasar.ui.viewmodel.AiViewModel
@@ -89,7 +91,8 @@ fun AiAssistantScreen(vm: AiViewModel, kembali: () -> Unit, ekspor: (RiwayatDto)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxSize().padding(horizontal = 16.dp)) {
             BarisAtas(kembali, stringResource(R.string.alya_ai))
-            BannerDisclaimer()
+            // REQ-46: banner disclaimer permanen, tanpa tombol tutup.
+            BannerPeringatan(stringResource(R.string.disclaimer_banner))
             if (s.konten != null) KartuKonteks(s)
             LazyColumn(
                 state = daftar,
@@ -141,7 +144,12 @@ fun AiAssistantScreen(vm: AiViewModel, kembali: () -> Unit, ekspor: (RiwayatDto)
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.weight(1f),
                 )
-                FilledIconButton(onClick = kirim, enabled = s.bisaKirim, modifier = Modifier.padding(bottom = 16.dp).size(48.dp)) {
+                FilledIconButton(
+                    onClick = kirim,
+                    enabled = s.bisaKirim,
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = HijauLime, contentColor = DiAtasLime),
+                    modifier = Modifier.padding(bottom = 16.dp).size(48.dp),
+                ) {
                     Icon(painterResource(R.drawable.ic_kirim), stringResource(R.string.kirim))
                 }
             }
@@ -161,18 +169,6 @@ fun JawabanAlya(teks: String) {
         }
     }
     SelectionContainer { Text(tampil, fontSize = 14.sp, lineHeight = 22.sp, color = MaterialTheme.colorScheme.onSurface) }
-}
-
-// REQ-46: banner disclaimer permanen, tanpa tombol tutup.
-@Composable
-private fun BannerDisclaimer() {
-    Row(
-        Modifier.fillMaxWidth().background(LatarPeringatan, RoundedCornerShape(12.dp)).padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Icon(painterResource(R.drawable.ic_peringatan), null, Modifier.size(18.dp), tint = TeksPeringatan)
-        Text(stringResource(R.string.disclaimer_banner), fontSize = 12.sp, lineHeight = 17.sp, color = TeksPeringatan)
-    }
 }
 
 @Composable
