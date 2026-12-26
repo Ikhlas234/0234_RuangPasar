@@ -4,6 +4,9 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -143,6 +146,8 @@ object Rute {
     fun detailJurnal(id: Long) = "journal_detail/$id"
 }
 
+private const val ANIMASI_LAYAR_MS = 200
+
 // Layar yang bisa dibuka tanpa login (Tabel 4.1, akses Publik)
 private val RUTE_PUBLIK = setOf(Rute.SPLASH, Rute.LOGIN, Rute.REGISTER, Rute.REGISTER_INTEREST)
 
@@ -274,7 +279,12 @@ fun RuangPasarNavHost(
         CompositionLocalProvider(LocalStatusBookmark provides statusBookmark) {
         LembarBookmark(bookmark)
         DialogEkspor(file)
-        NavHost(nav, Rute.SPLASH, Modifier.padding(tepi).consumeWindowInsets(tepi).imePadding()) {
+        // Animasi bawaan 700 ms dipersingkat supaya layar tampil dalam batas waktu SRS 5.1.
+        NavHost(
+            nav, Rute.SPLASH, Modifier.padding(tepi).consumeWindowInsets(tepi).imePadding(),
+            enterTransition = { fadeIn(tween(ANIMASI_LAYAR_MS)) },
+            exitTransition = { fadeOut(tween(ANIMASI_LAYAR_MS)) },
+        ) {
             composable(Rute.SPLASH) {
                 SplashScreen(state.memeriksaSesi, state.sedangProses, { pindah(Rute.LOGIN) }, { pindah(Rute.REGISTER) }, masukGoogle)
             }

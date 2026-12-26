@@ -7,9 +7,10 @@
     <!-- REQ-68: notifikasi berita. Di Android 13 ke atas diminta lewat dialog sistem. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Data aplikasi (nama, email, file ekspor, token) tidak disalin ke cadangan Google maupun HP lain. -->
     <application
         android:name=".RuangPasarApp"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
