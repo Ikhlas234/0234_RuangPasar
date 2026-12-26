@@ -64,40 +64,45 @@ Kinerja (SRS 5.1) diukur di emulator Pixel 10 Pro Fold dengan backend di laptop 
 
 Foto berita dan sampul jurnal pada data demo berasal dari [Unsplash](https://unsplash.com/license). Nama fotografernya tercatat di `seed.sql` pada API Repository.
 
-## Progress Mingguan
+## Progress Mingguan (Weekly Progress)
 
-### Minggu 1 (30 November – 6 Desember 2026)
+Berikut linimasa pengembangan RuangPasar berdasarkan riwayat commit repository ini. Progres pasangannya ada di [0234_API_RuangPasar](https://github.com/Ikhlas234/0234_API_RuangPasar#progress-mingguan-weekly-progress).
 
-| Pekerjaan | Commit |
-|---|---|
-| Menambahkan dokumen SRS RuangPasar versi 0.2 | [7d2568a](https://github.com/Ikhlas234/0234_RuangPasar/commit/7d2568a) |
-| Menambahkan README berisi deskripsi proyek dan status fitur | [7195b76](https://github.com/Ikhlas234/0234_RuangPasar/commit/7195b76) |
+### 📅 Minggu 1 (30 November – 6 Desember 2026)
 
-### Minggu 3 (14 – 20 Desember 2026)
+- **Dokumen SRS** ([`7d2568a`](https://github.com/Ikhlas234/0234_RuangPasar/commit/7d2568a)): SRS RuangPasar versi 0.2 di folder `docs`.
+- **Inisialisasi Repository** ([`7195b76`](https://github.com/Ikhlas234/0234_RuangPasar/commit/7195b76)): README berisi deskripsi proyek dan status fitur.
+- **Pembaruan README** ([`0b9c981`](https://github.com/Ikhlas234/0234_RuangPasar/commit/0b9c981)): progres minggu 1.
 
-| Pekerjaan | Commit |
-|---|---|
-| Tambah kerangka aplikasi Android (Kotlin, Jetpack Compose) dan login Google lewat Credential Manager | [fc1f906](https://github.com/Ikhlas234/0234_RuangPasar/commit/fc1f906) |
-| Tambah layar Login, akun tersimpan, dan penyimpanan token terenkripsi (AES-GCM, Android Keystore) | [f6a58c9](https://github.com/Ikhlas234/0234_RuangPasar/commit/f6a58c9) |
-| Tambah layar Daftar Akun dua langkah dan Pilih Minat | [dde3aee](https://github.com/Ikhlas234/0234_RuangPasar/commit/dde3aee) |
-| Tambah masuk otomatis, pembaruan token (Authenticator dan Mutex), dan penanganan sesi berakhir | [f940653](https://github.com/Ikhlas234/0234_RuangPasar/commit/f940653) |
-| Tambah layar Beranda, Bottom Navigation 5 tab, dan Logout | [278d700](https://github.com/Ikhlas234/0234_RuangPasar/commit/278d700) |
+### 📅 Minggu 2 (7 – 13 Desember 2026)
 
-### Minggu 4 (21 – 27 Desember 2026)
+Pekerjaan minggu ini ada di [API Repository](https://github.com/Ikhlas234/0234_API_RuangPasar), karena aplikasi membutuhkan backend lebih dulu:
 
-| Pekerjaan | Commit |
-|---|---|
-| Tambah layar Jelajahi (kartu unggulan, paging 20 item) dan Detail Berita, dengan hapus berita khusus ADMIN | [aa3940e](https://github.com/Ikhlas234/0234_RuangPasar/commit/aa3940e) |
-| Tambah layar Jurnal (label edisi, jurnal unggulan, Koleksi Jurnal Terkurasi) dan Detail Jurnal | [0442198](https://github.com/Ikhlas234/0234_RuangPasar/commit/0442198) |
-| Tambah bookmark dengan catatan belajar dan layar Koleksi Tersimpan | [85397d4](https://github.com/Ikhlas234/0234_RuangPasar/commit/85397d4) |
-| Tambah Form Berita dan Form Jurnal (tulis dan edit) untuk ADMIN | [db3c1d0](https://github.com/Ikhlas234/0234_RuangPasar/commit/db3c1d0) |
-| Tambah layar Alya AI (Claude API lewat backend) dan Riwayat AI | [f291621](https://github.com/Ikhlas234/0234_RuangPasar/commit/f291621) |
-| Tambah ekspor jawaban Alya dan koleksi ke file PDF dan TXT | [a64d667](https://github.com/Ikhlas234/0234_RuangPasar/commit/a64d667) |
-| Tambah tab File Lokal (cari, ganti nama, hapus) dan pembaca PDF dan TXT tanpa internet | [45bea35](https://github.com/Ikhlas234/0234_RuangPasar/commit/45bea35) |
-| Tambah Profil, Edit Profil, Keamanan Akun (ubah kata sandi, kunci biometrik, hapus akun), dan gaya jawaban Alya | [3dc70d6](https://github.com/Ikhlas234/0234_RuangPasar/commit/3dc70d6) |
-| Samakan opsi login Google, waktu tunggu jaringan, Retrofit 2, dan orientasi portrait dengan SRS | [90ede83](https://github.com/Ikhlas234/0234_RuangPasar/commit/90ede83) |
-| Tambah tema Terang dan Ikuti Sistem, bahasa English, serta Pusat Bantuan tanpa internet | [29a3b90](https://github.com/Ikhlas234/0234_RuangPasar/commit/29a3b90) |
-| Tambah Alert Berita (WorkManager, notifikasi HP) dan riwayat Notifikasi dari ikon lonceng | [74764f2](https://github.com/Ikhlas234/0234_RuangPasar/commit/74764f2) |
-| Tambah pembaruan real-time berita dan jurnal lewat WebSocket, dengan sambung ulang otomatis | [8975ea6](https://github.com/Ikhlas234/0234_RuangPasar/commit/8975ea6) |
-| Ganti ikon aplikasi dengan logo RuangPasar sesuai layar Splash | [86ecc21](https://github.com/Ikhlas234/0234_RuangPasar/commit/86ecc21) |
-| Matikan cadangan otomatis data aplikasi dan percepat perpindahan layar | [0800eb5](https://github.com/Ikhlas234/0234_RuangPasar/commit/0800eb5) |
+- **Skema Database** ([`e6815e4`](https://github.com/Ikhlas234/0234_API_RuangPasar/commit/e6815e4)): tabel PostgreSQL dan data awal.
+- **Kerangka Backend** ([`205509b`](https://github.com/Ikhlas234/0234_API_RuangPasar/commit/205509b)): server Express dan koneksi ke database cloud.
+- **Autentikasi & Otorisasi** ([`39a625b`](https://github.com/Ikhlas234/0234_API_RuangPasar/commit/39a625b)): register, login, login Google, dan pembatasan peran yang dipakai aplikasi mulai minggu 3.
+
+### 📅 Minggu 3 (14 – 20 Desember 2026)
+
+- **Kerangka Aplikasi & Login Google** ([`fc1f906`](https://github.com/Ikhlas234/0234_RuangPasar/commit/fc1f906)): proyek Android dengan Kotlin dan Jetpack Compose, serta login Google lewat Credential Manager.
+- **Login & Penyimpanan Token** ([`f6a58c9`](https://github.com/Ikhlas234/0234_RuangPasar/commit/f6a58c9)): layar Login, akun tersimpan, dan token terenkripsi dengan Android Keystore.
+- **Daftar Akun & Pilih Minat** ([`dde3aee`](https://github.com/Ikhlas234/0234_RuangPasar/commit/dde3aee)): pendaftaran dua langkah beserta pilihan topik minat.
+- **Pengelolaan Sesi** ([`f940653`](https://github.com/Ikhlas234/0234_RuangPasar/commit/f940653)): masuk otomatis, pembaruan token, dan penanganan sesi berakhir.
+- **Beranda & Navigasi** ([`278d700`](https://github.com/Ikhlas234/0234_RuangPasar/commit/278d700)): layar Beranda, Bottom Navigation 5 tab, dan Logout.
+- **Pembaruan README** ([`dc08240`](https://github.com/Ikhlas234/0234_RuangPasar/commit/dc08240), [`b914e07`](https://github.com/Ikhlas234/0234_RuangPasar/commit/b914e07), [`9bd0e37`](https://github.com/Ikhlas234/0234_RuangPasar/commit/9bd0e37)): konfigurasi, akun demo, status fitur, dan progres minggu 3.
+
+### 📅 Minggu 4 (21 – 27 Desember 2026)
+
+- **Jelajahi & Detail Berita** ([`aa3940e`](https://github.com/Ikhlas234/0234_RuangPasar/commit/aa3940e)): kartu unggulan, daftar 20 berita per halaman, dan hapus berita khusus ADMIN.
+- **Jurnal & Detail Jurnal** ([`0442198`](https://github.com/Ikhlas234/0234_RuangPasar/commit/0442198)): label edisi, jurnal unggulan, dan Koleksi Jurnal Terkurasi.
+- **Bookmark & Koleksi** ([`85397d4`](https://github.com/Ikhlas234/0234_RuangPasar/commit/85397d4)): menyimpan konten dengan catatan belajar dan layar Koleksi Tersimpan.
+- **Form Berita & Jurnal (ADMIN)** ([`db3c1d0`](https://github.com/Ikhlas234/0234_RuangPasar/commit/db3c1d0)): menulis dan mengedit berita serta jurnal.
+- **Alya AI & Riwayat AI** ([`f291621`](https://github.com/Ikhlas234/0234_RuangPasar/commit/f291621)): tanya jawab dengan Claude API lewat backend beserta riwayatnya.
+- **Ekspor & File Lokal** ([`a64d667`](https://github.com/Ikhlas234/0234_RuangPasar/commit/a64d667), [`45bea35`](https://github.com/Ikhlas234/0234_RuangPasar/commit/45bea35)): ekspor ke PDF dan TXT, lalu buka, cari, ganti nama, dan hapus file tanpa internet.
+- **Profil & Keamanan Akun** ([`3dc70d6`](https://github.com/Ikhlas234/0234_RuangPasar/commit/3dc70d6)): Edit Profil, ubah kata sandi, kunci biometrik, hapus akun, dan gaya jawaban Alya.
+- **Penyesuaian dengan SRS** ([`90ede83`](https://github.com/Ikhlas234/0234_RuangPasar/commit/90ede83)): opsi login Google, waktu tunggu jaringan, Retrofit 2, dan orientasi portrait.
+- **Tema, Bahasa & Pusat Bantuan** ([`29a3b90`](https://github.com/Ikhlas234/0234_RuangPasar/commit/29a3b90)): tema Terang dan Ikuti Sistem, bahasa English, serta bantuan tanpa internet.
+- **Alert Berita & Notifikasi** ([`74764f2`](https://github.com/Ikhlas234/0234_RuangPasar/commit/74764f2)): pengecekan berita dengan WorkManager dan riwayat notifikasi.
+- **Pembaruan Real-Time** ([`8975ea6`](https://github.com/Ikhlas234/0234_RuangPasar/commit/8975ea6)): berita dan jurnal berubah langsung lewat WebSocket, dengan sambung ulang otomatis.
+- **Ikon & Penyempurnaan** ([`86ecc21`](https://github.com/Ikhlas234/0234_RuangPasar/commit/86ecc21), [`0800eb5`](https://github.com/Ikhlas234/0234_RuangPasar/commit/0800eb5)): ikon aplikasi berlogo RuangPasar, cadangan otomatis dimatikan, dan perpindahan layar lebih cepat.
+- **Pembaruan README** ([`baec1fb`](https://github.com/Ikhlas234/0234_RuangPasar/commit/baec1fb), [`3246796`](https://github.com/Ikhlas234/0234_RuangPasar/commit/3246796), [`fa3eff8`](https://github.com/Ikhlas234/0234_RuangPasar/commit/fa3eff8), [`0c41048`](https://github.com/Ikhlas234/0234_RuangPasar/commit/0c41048), [`9ffe092`](https://github.com/Ikhlas234/0234_RuangPasar/commit/9ffe092), [`08e8919`](https://github.com/Ikhlas234/0234_RuangPasar/commit/08e8919)): status fitur, cara menjalankan, hasil pengujian, dan progres minggu 4.
