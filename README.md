@@ -68,13 +68,13 @@ Foto berita dan sampul jurnal pada data demo berasal dari [Unsplash](https://uns
 
 Berikut linimasa pengembangan RuangPasar berdasarkan riwayat commit repository ini. Progres pasangannya ada di [0234_API_RuangPasar](https://github.com/Ikhlas234/0234_API_RuangPasar#progress-mingguan-weekly-progress).
 
-### 📅 Minggu 1 (30 November – 6 Desember 2026)
+### 📅 Minggu 1 / Pertemuan 12 (30 November – 6 Desember 2026)
 
 - **Dokumen SRS** ([`7d2568a`](https://github.com/Ikhlas234/0234_RuangPasar/commit/7d2568a)): SRS RuangPasar versi 0.2 di folder `docs`.
 - **Inisialisasi Repository** ([`7195b76`](https://github.com/Ikhlas234/0234_RuangPasar/commit/7195b76)): README berisi deskripsi proyek dan status fitur.
 - **Pembaruan README** ([`0b9c981`](https://github.com/Ikhlas234/0234_RuangPasar/commit/0b9c981)): progres minggu 1.
 
-### 📅 Minggu 2 (7 – 13 Desember 2026)
+### 📅 Minggu 2 / Pertemuan 13 (7 – 13 Desember 2026)
 
 Pekerjaan minggu ini ada di [API Repository](https://github.com/Ikhlas234/0234_API_RuangPasar), karena aplikasi membutuhkan backend lebih dulu:
 
@@ -82,7 +82,7 @@ Pekerjaan minggu ini ada di [API Repository](https://github.com/Ikhlas234/0234_A
 - **Kerangka Backend** ([`205509b`](https://github.com/Ikhlas234/0234_API_RuangPasar/commit/205509b)): server Express dan koneksi ke database cloud.
 - **Autentikasi & Otorisasi** ([`39a625b`](https://github.com/Ikhlas234/0234_API_RuangPasar/commit/39a625b)): register, login, login Google, dan pembatasan peran yang dipakai aplikasi mulai minggu 3.
 
-### 📅 Minggu 3 (14 – 20 Desember 2026)
+### 📅 Minggu 3 / Pertemuan 14 (14 – 20 Desember 2026)
 
 - **Kerangka Aplikasi & Login Google** ([`fc1f906`](https://github.com/Ikhlas234/0234_RuangPasar/commit/fc1f906)): proyek Android dengan Kotlin dan Jetpack Compose, serta login Google lewat Credential Manager.
 - **Login & Penyimpanan Token** ([`f6a58c9`](https://github.com/Ikhlas234/0234_RuangPasar/commit/f6a58c9)): layar Login, akun tersimpan, dan token terenkripsi dengan Android Keystore.
@@ -91,7 +91,7 @@ Pekerjaan minggu ini ada di [API Repository](https://github.com/Ikhlas234/0234_A
 - **Beranda & Navigasi** ([`278d700`](https://github.com/Ikhlas234/0234_RuangPasar/commit/278d700)): layar Beranda, Bottom Navigation 5 tab, dan Logout.
 - **Pembaruan README** ([`dc08240`](https://github.com/Ikhlas234/0234_RuangPasar/commit/dc08240), [`b914e07`](https://github.com/Ikhlas234/0234_RuangPasar/commit/b914e07), [`9bd0e37`](https://github.com/Ikhlas234/0234_RuangPasar/commit/9bd0e37)): konfigurasi, akun demo, status fitur, dan progres minggu 3.
 
-### 📅 Minggu 4 (21 – 27 Desember 2026)
+### 📅 Minggu 4 / Pertemuan 15 (21 – 27 Desember 2026)
 
 - **Jelajahi & Detail Berita** ([`aa3940e`](https://github.com/Ikhlas234/0234_RuangPasar/commit/aa3940e)): kartu unggulan, daftar 20 berita per halaman, dan hapus berita khusus ADMIN.
 - **Jurnal & Detail Jurnal** ([`0442198`](https://github.com/Ikhlas234/0234_RuangPasar/commit/0442198)): label edisi, jurnal unggulan, dan Koleksi Jurnal Terkurasi.
